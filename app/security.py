@@ -1,3 +1,4 @@
+from copy import deepcopy
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -12,7 +13,13 @@ class Identity(BaseModel):
     projects: list[str] = []
     reports: list[str] = []
 
-def identity(auth: HTTPAuthorizationCredentials = Depends(HTTPBearer())):
+def identity(auth: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))):
+    if settings.local_auth_disabled:
+        # Fixed identity: never derive tenant, role, or memberships from request data.
+        return Identity(sub="local-development", org="demo", role="platform_admin",
+                        projects=["project-demo"], reports=["report-demo"])
+    if auth is None:
+        raise HTTPException(401, "Bearer authentication required", headers={"WWW-Authenticate": "Bearer"})
     if len(settings.jwt_secret) < 32:
         raise HTTPException(503, "Configure JWT_SECRET with at least 32 characters")
     try:
@@ -35,3 +42,25 @@ def access(u, r):
         raise HTTPException(404, "Not found")
     if r.kind not in {"workflow", "prompt", "label", "binding"}:
         scope(u, r.project, r.report)
+
+
+def configure_openapi_auth(app):
+    """Hide Bearer requirements only in the same strictly local bypass mode."""
+    original_openapi = app.openapi
+
+    def openapi():
+        # Do not mutate FastAPI's cached authenticated schema.
+        schema = deepcopy(original_openapi())
+        if settings.local_auth_disabled:
+            schema.pop("security", None)
+            for path in schema.get("paths", {}).values():
+                for method, operation in path.items():
+                    if method in {"get", "put", "post", "delete", "options", "head", "patch", "trace"}:
+                        operation.pop("security", None)
+            schemes = schema.get("components", {}).get("securitySchemes", {})
+            schemes.pop("HTTPBearer", None)
+            if not schemes:
+                schema.get("components", {}).pop("securitySchemes", None)
+        return schema
+
+    app.openapi = openapi

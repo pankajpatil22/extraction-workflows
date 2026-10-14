@@ -15,7 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from jsonschema import Draft202012Validator, ValidationError, SchemaError, validate
 from .config import settings
 from .db import Session, Record, get_record, put, serialize
-from .security import Identity, identity, admin, scope, access
+from .security import Identity, identity, admin, scope, access, configure_openapi_auth
 from .storage import storage
 from .documents import MIMES
 from .contracts import registry, compile_definition, validate_template, render
@@ -24,6 +24,7 @@ from .dispatch import loop
 
 @asynccontextmanager
 async def lifespan(app):
+    settings.validate_auth_configuration()
     task = asyncio.create_task(loop())
     yield
     task.cancel()
@@ -31,6 +32,7 @@ async def lifespan(app):
         await task
 
 app = FastAPI(title="FlipType Workflow Engine", version="0.1.0", lifespan=lifespan)
+configure_openapi_auth(app)
 
 @app.exception_handler(ValueError)
 async def value_error(request, exc):
@@ -139,7 +141,7 @@ def live():
 @app.get("/health/ready")
 async def ready():
     from temporalio.client import Client
-    if len(settings.jwt_secret) < 32:
+    if not settings.local_auth_disabled and len(settings.jwt_secret) < 32:
         raise HTTPException(503, "JWT signing configuration missing")
     try:
         with Session() as s:

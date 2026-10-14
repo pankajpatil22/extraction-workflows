@@ -28,7 +28,9 @@ services:
     environment: &app-env
       DATABASE_URL: postgresql+psycopg://engine:${APP_DB_PASSWORD}@app-db:5432/engine
       TEMPORAL_ADDRESS: temporal:7233
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      APP_ENV: ${APP_ENV:-production}
+      AUTH_ENABLED: ${AUTH_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET:-}
       STORAGE_ROOT: /data/artifacts
       AI_PROVIDER: ${AI_PROVIDER:-mock}
       AI_API_KEY: ${AI_API_KEY:-}

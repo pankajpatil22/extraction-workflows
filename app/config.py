@@ -1,8 +1,11 @@
 from typing import Literal
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+    app_env: str = "production"
+    auth_enabled: bool = True
     database_url: str = "postgresql+psycopg://engine:engine@localhost:5432/engine"
     storage_root: str = "/tmp/fliptype-artifacts"
     storage_backend: Literal["local", "s3"] = "local"
@@ -22,5 +25,18 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 20 * 1024 * 1024
     max_extraction_chars: int = 500000
     max_pages: int = 500
+
+    @property
+    def local_auth_disabled(self) -> bool:
+        return self.app_env == "local" and not self.auth_enabled
+
+    def validate_auth_configuration(self) -> None:
+        if not self.auth_enabled and self.app_env != "local":
+            raise ValueError("AUTH_ENABLED=false is permitted only when APP_ENV=local")
+
+    @model_validator(mode="after")
+    def validate_auth_mode(self):
+        self.validate_auth_configuration()
+        return self
 
 settings = Settings()

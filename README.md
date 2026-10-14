@@ -102,6 +102,27 @@ RUN_REAL_AI_TESTS=1 .venv/bin/pytest -q tests/test_real_provider.py
 
 The real OpenAI/Azure and S3 paths have not been exercised without credentials. Normal tests skip the live-provider check; they do not claim it passed.
 
+## Local development without Bearer tokens
+
+Authentication defaults to enabled. For trusted local development only, set these values in `.env`:
+
+```dotenv
+APP_ENV=local
+AUTH_ENABLED=false
+```
+
+Restart/recreate the API after changing them. This combination bypasses the shared JWT dependency for every protected API route (including schedules), supplies the fixed `local-development` administrator in organization `demo`, and removes Bearer security requirements from `/openapi.json` and Swagger `/docs`. No JWT secret is required in this mode. Project/report defaults in this identity are `project-demo` and `report-demo`; tenant ownership checks still apply, so data from other organizations remains inaccessible. Client headers or request bodies cannot change the development identity. Liveness/readiness keep their existing public behavior.
+
+Setting `AUTH_ENABLED=true` restores normal JWT verification even in local development. Every non-local environment enforces JWT authentication; `AUTH_ENABLED=false` with staging, production, or any other non-local value fails configuration validation and API startup. An unset APP_ENV defaults to production. JWT verification, supported roles, tenant scoping, and professional permissions otherwise remain unchanged. There is no authentication middleware; enforcement is through the shared dependency.
+
+```bash
+# After changing .env, rebuild the code and recreate the API:
+docker compose up -d --build --force-recreate api
+# In this cloud environment, use ./scripts/install.sh for the configured build CA trust.
+# Focused tests (no external services required):
+uv run pytest -q tests/test_auth.py
+```
+
 ## API and FlipType integration
 
 OpenAPI at `/openapi.json` documents request/response inputs. Main APIs:

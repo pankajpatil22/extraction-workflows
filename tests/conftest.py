@@ -1,4 +1,7 @@
 import os
+# Keep existing JWT tests independent of a developer's local .env bypass.
+os.environ['APP_ENV'] = 'production'
+os.environ['AUTH_ENABLED'] = 'true'
 os.environ['DATABASE_URL'] = 'sqlite:////tmp/fliptype-unit-tests.db'
 os.environ['JWT_SECRET'] = 'unit-test-only-secret-with-more-than-32-characters'
 os.environ['STORAGE_ROOT'] = '/tmp/fliptype-unit-artifacts'

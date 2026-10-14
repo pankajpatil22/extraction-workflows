@@ -1,0 +1,62 @@
+name: fliptype-workflow-engine
+services:
+  app-db:
+    image: postgres:16.10
+    environment:
+      POSTGRES_DB: engine
+      POSTGRES_USER: engine
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["app-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U engine -d engine"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  temporal:
+    image: temporalio/temporal:1.4.1
+    environment:
+      NO_PROXY: localhost,127.0.0.1,0.0.0.0,temporal
+      no_proxy: localhost,127.0.0.1,0.0.0.0,temporal
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db", "--ui-ip", "0.0.0.0"]
+    ports: ["127.0.0.1:7233:7233", "127.0.0.1:8233:8233"]
+    volumes: ["temporal-home:/home/temporal"]
+  migrate:
+    image: fliptype-workflow-engine:local
+    build: .
+    command: ["/app/.venv/bin/alembic", "upgrade", "head"]
+    environment: &app-env
+      DATABASE_URL: postgresql+psycopg://engine:${APP_DB_PASSWORD}@app-db:5432/engine
+      TEMPORAL_ADDRESS: temporal:7233
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      STORAGE_ROOT: /data/artifacts
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4.1-mini}
+    depends_on:
+      app-db: {condition: service_healthy}
+  api:
+    image: fliptype-workflow-engine:local
+    build: .
+    command: ["/app/.venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *app-env
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["artifacts:/data/artifacts"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      temporal: {condition: service_started}
+  worker:
+    image: fliptype-workflow-engine:local
+    build: .
+    command: ["/app/.venv/bin/python", "-m", "app.worker"]
+    environment: *app-env
+    volumes: ["artifacts:/data/artifacts"]
+    restart: on-failure
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      temporal: {condition: service_started}
+volumes:
+  app-db:
+  temporal-home:
+  artifacts:

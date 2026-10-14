@@ -1,0 +1,158 @@
+{
+  "workflow_key": "building-permit-analysis",
+  "name": "Building Permit Fact Extraction and Narrative",
+  "version": 1,
+  "activities": [
+    {
+      "id": "load",
+      "type": "document.load",
+      "version": "1.0.0",
+      "inputs": {
+        "document_id": "input.document_id"
+      },
+      "config": {}
+    },
+    {
+      "id": "extract",
+      "type": "document.extract_pdf",
+      "version": "1.0.0",
+      "inputs": {
+        "document_id": "steps.load.document_id"
+      },
+      "config": {}
+    },
+    {
+      "id": "facts",
+      "type": "facts.extract",
+      "version": "1.0.0",
+      "inputs": {
+        "extraction_id": "steps.extract.extraction_id"
+      },
+      "config": {
+        "method": "rule",
+        "fields": [
+          {
+            "name": "construction_year",
+            "type": "integer",
+            "pattern": "Construction Year: (\\d{4})",
+            "required": true
+          },
+          {
+            "name": "current_use",
+            "type": "string",
+            "pattern": "Current Use: ([^\\n]+)",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "label",
+      "type": "facts.assign_labels",
+      "version": "1.0.0",
+      "inputs": {
+        "fact_ids": "steps.facts.fact_ids"
+      },
+      "config": {
+        "mappings": [
+          {
+            "source_field": "construction_year",
+            "target_label": "site.construction_year"
+          },
+          {
+            "source_field": "current_use",
+            "target_label": "site.current_use"
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "type": "control.wait_for_review",
+      "version": "1.0.0",
+      "inputs": {
+        "fact_ids": "steps.label.fact_ids"
+      },
+      "config": {}
+    },
+    {
+      "id": "resolve",
+      "type": "facts.resolve_labels",
+      "version": "1.0.0",
+      "inputs": {},
+      "config": {
+        "labels": [
+          "site.construction_year",
+          "site.current_use"
+        ],
+        "resolution_policy": "approved_only"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "ai.execute_prompt",
+      "version": "1.0.0",
+      "inputs": {
+        "resolution_id": "steps.resolve.resolution_id"
+      },
+      "config": {
+        "prompt_id": "REPLACE_WITH_PUBLISHED_PROMPT_ID"
+      }
+    },
+    {
+      "id": "validate",
+      "type": "ai.validate_output",
+      "version": "1.0.0",
+      "inputs": {
+        "prompt_execution_id": "steps.generate.prompt_execution_id"
+      },
+      "config": {}
+    },
+    {
+      "id": "save",
+      "type": "output.save_result",
+      "version": "1.0.0",
+      "inputs": {
+        "prompt_execution_id": "steps.validate.prompt_execution_id"
+      },
+      "config": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "load",
+      "to": "extract"
+    },
+    {
+      "from": "extract",
+      "to": "facts"
+    },
+    {
+      "from": "facts",
+      "to": "label"
+    },
+    {
+      "from": "label",
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "to": "resolve"
+    },
+    {
+      "from": "resolve",
+      "to": "generate"
+    },
+    {
+      "from": "generate",
+      "to": "validate"
+    },
+    {
+      "from": "validate",
+      "to": "save"
+    }
+  ],
+  "outputs": {
+    "result_id": "steps.save.result_id"
+  }
+}

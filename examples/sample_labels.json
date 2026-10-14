@@ -1,0 +1,43 @@
+[
+  {
+    "key": "site.construction_year",
+    "version": 1,
+    "data": {
+      "display_name": "Construction year",
+      "description": "Source-supported construction year",
+      "data_type": "integer",
+      "validation_schema": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 2100
+      },
+      "scope": "report",
+      "allowed_source_types": [
+        "pdf",
+        "docx",
+        "xlsx"
+      ],
+      "review_requirement": true
+    }
+  },
+  {
+    "key": "site.current_use",
+    "version": 1,
+    "data": {
+      "display_name": "Current site use",
+      "description": "Source-supported use",
+      "data_type": "string",
+      "validation_schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "scope": "report",
+      "allowed_source_types": [
+        "pdf",
+        "docx",
+        "xlsx"
+      ],
+      "review_requirement": true
+    }
+  }
+]

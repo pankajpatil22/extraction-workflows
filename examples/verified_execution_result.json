@@ -1,0 +1,56 @@
+{
+  "execution_id": "cd453b29-7eac-4740-9e65-642dcb763563",
+  "status": "completed",
+  "result": {
+    "id": "33daf856-356f-4f53-8730-79aa352ffcfb",
+    "kind": "result",
+    "organization_id": "verified-demo",
+    "project_id": "project-demo",
+    "report_id": "report-demo",
+    "key": "cd453b29-7eac-4740-9e65-642dcb763563:save",
+    "version": 1,
+    "status": "draft",
+    "data": {
+      "output": {
+        "narrative": "Synthetic demonstration draft. site.construction_year: 1987; site.current_use: warehouse",
+        "claims": [
+          {
+            "text": "site.construction_year: 1987",
+            "fact_ids": [
+              "dd79a11d-a645-471c-a7e0-0eeba22daf5a",
+              "11d30d45-c450-4189-897c-11a8fcf46de0",
+              "900ec21c-89a9-4fb8-acc4-321a571a3dc1"
+            ]
+          },
+          {
+            "text": "site.current_use: warehouse",
+            "fact_ids": [
+              "e7ce6874-def3-4308-bc66-bd6d4205b807",
+              "1358d792-4b54-46eb-a5f3-cfcd3f25269b",
+              "5bc69b5c-6772-4fcd-9544-f37360740b5d"
+            ]
+          }
+        ],
+        "draft": true
+      },
+      "prompt_id": "2b415ce4-710c-4804-8053-4e526bf8dd32",
+      "prompt_version": 1,
+      "provider": "mock",
+      "model": "gpt-4.1-mini",
+      "usage": {},
+      "input_fact_ids": [
+        "11d30d45-c450-4189-897c-11a8fcf46de0",
+        "1358d792-4b54-46eb-a5f3-cfcd3f25269b",
+        "5bc69b5c-6772-4fcd-9544-f37360740b5d",
+        "900ec21c-89a9-4fb8-acc4-321a571a3dc1",
+        "dd79a11d-a645-471c-a7e0-0eeba22daf5a",
+        "e7ce6874-def3-4308-bc66-bd6d4205b807"
+      ],
+      "resolution_id": "d3ff5316-928e-48b8-8891-b7cd1f237210",
+      "validation": "schema_and_citations_valid",
+      "professional_review_required": true,
+      "execution_id": "cd453b29-7eac-4740-9e65-642dcb763563"
+    },
+    "created_at": "2026-10-14T19:24:46.932632Z"
+  }
+}

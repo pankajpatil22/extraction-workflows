@@ -1,0 +1,56 @@
+{
+  "key": "historical-use",
+  "version": 1,
+  "data": {
+    "name": "Historical use draft",
+    "description": "Source-backed synthetic demonstration",
+    "system_instructions": "Assist an environmental professional. Use only supplied evidence; identify gaps; do not make professional judgments.",
+    "user_template": "Draft a historical-use narrative. Current use: {{ facts.site.current_use }}. Construction year: {{ facts.site.construction_year }}.",
+    "required_labels": [
+      "site.current_use",
+      "site.construction_year"
+    ],
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "narrative": {
+          "type": "string"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "draft": {
+          "const": true
+        }
+      },
+      "required": [
+        "narrative",
+        "claims",
+        "draft"
+      ],
+      "additionalProperties": false
+    },
+    "missing_policy": "fail",
+    "review_requirement": true
+  }
+}

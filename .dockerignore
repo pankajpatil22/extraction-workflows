@@ -4,3 +4,8 @@
 __pycache__
 .pytest_cache
 .data
+admin-ui/node_modules
+admin-ui/dist
+admin-ui/test-results
+admin-ui/playwright-report
+**/__pycache__

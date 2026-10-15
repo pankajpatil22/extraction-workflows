@@ -31,11 +31,14 @@ services:
       APP_ENV: ${APP_ENV:-production}
       AUTH_ENABLED: ${AUTH_ENABLED:-true}
       JWT_SECRET: ${JWT_SECRET:-}
+      JWT_ISSUER: ${JWT_ISSUER:-fliptype}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-workflow-engine}
       STORAGE_ROOT: /data/artifacts
       AI_PROVIDER: ${AI_PROVIDER:-mock}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
       AI_MODEL: ${AI_MODEL:-gpt-4.1-mini}
+      AZURE_API_VERSION: ${AZURE_API_VERSION:-2024-10-21}
     depends_on:
       app-db: {condition: service_healthy}
   api:
@@ -58,6 +61,12 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
       temporal: {condition: service_started}
+  admin-ui:
+    image: fliptype-workflow-admin:local
+    build: ./admin-ui
+    ports: ["127.0.0.1:3000:80"]
+    depends_on:
+      api: {condition: service_started}
 volumes:
   app-db:
   temporal-home:

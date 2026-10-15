@@ -8,4 +8,7 @@ uv sync --frozen
 BUILDX_CONFIG="${BUILDX_CONFIG:-/tmp/fliptype-buildx}" docker build \
   --secret "id=build_ca,src=${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}" \
   -t fliptype-workflow-engine:local .
+BUILDX_CONFIG="${BUILDX_CONFIG:-/tmp/fliptype-buildx}" docker build \
+  --secret "id=build_ca,src=${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}" \
+  -t fliptype-workflow-admin:local ./admin-ui
 docker compose up -d --no-build

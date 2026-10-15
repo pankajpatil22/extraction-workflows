@@ -15,10 +15,10 @@ from sqlalchemy.exc import IntegrityError
 from jsonschema import Draft202012Validator, ValidationError, SchemaError, validate
 from .config import settings
 from .db import Session, Record, get_record, put, serialize
-from .security import Identity, identity, admin, scope, access, configure_openapi_auth
+from .security import Identity, identity, admin, scope, access, configure_openapi_auth, GLOBAL_ORG, METADATA_KINDS
 from .storage import storage
 from .documents import MIMES
-from .contracts import registry, compile_definition, validate_template, render
+from .contracts import registry, compile_definition, validate_template, render, Definition, validate_json_schema
 from .activities import resolve
 from .dispatch import loop
 
@@ -67,6 +67,7 @@ class Strict(BaseModel):
 class Asset(Strict):
     key: str = Field(min_length=1, max_length=100)
     version: int = Field(default=1, ge=1)
+    configuration_scope: Literal["organization", "global"] = "organization"
     data: dict
     @model_validator(mode='after')
     def bounded(self):
@@ -78,6 +79,8 @@ class Execute(Strict):
     project_id: str = Field(min_length=1, max_length=100)
     report_id: str = Field(min_length=1, max_length=100)
     inputs: dict
+    expected_report_revision: int | None = Field(default=None, ge=1)
+    test_execution: bool = False
     @model_validator(mode='after')
     def bounded(self):
         if len(json.dumps(self.inputs).encode()) > 8192:
@@ -93,6 +96,9 @@ class Resolution(Strict):
 class Decision(Strict):
     decision: Literal["approved", "rejected", "correction_requested"]
     comment: str = ""
+    decision_id: str | None = Field(default=None, max_length=100)
+    expected_revision: int | None = Field(default=None, ge=1)
+    corrections: dict[str, object] = {}
 
 class Binding(Strict):
     report_type: str = Field(min_length=1, max_length=64)
@@ -101,6 +107,14 @@ class Binding(Strict):
     button_label: str
     workflow_id: str
     enabled: bool = True
+    application_key: str = "fliptype"
+    template_version: str = "v1"
+    configuration_scope: Literal["organization", "global"] = "organization"
+    expected_revision: int = Field(default=0, ge=0)
+    source_rule_id: str | None = None
+    input_mappings: dict[str,str] = {}
+    prerequisites: list[dict] = []
+    review_required: bool = True
 
 class Register(Strict):
     project_id: str
@@ -124,13 +138,13 @@ def audit(s, u, action, r):
 
 
 def rows(s, kind, u, project=None, report=None):
-    q = select(Record).where(Record.kind == kind, Record.org == u.org)
+    q = select(Record).where(Record.kind == kind, Record.org.in_([u.org,GLOBAL_ORG]) if kind in METADATA_KINDS else Record.org==u.org)
     if project is not None:
         scope(u, project, report or "")
         q = q.where(Record.project == project)
     if report is not None:
         q = q.where(Record.report == report)
-    if u.role != "platform_admin" and kind not in {"workflow", "prompt", "label", "binding"}:
+    if u.role != "platform_admin" and kind not in METADATA_KINDS:
         q = q.where(Record.project.in_(u.projects), Record.report.in_(u.reports))
     return [serialize(r) for r in s.scalars(q.order_by(Record.created).limit(500))]
 
@@ -166,17 +180,17 @@ def activity_detail(activity_type: str, u: Identity = Depends(identity)):
 
 def validate_asset(kind, data):
     if kind == "workflow":
-        return compile_definition(data)
+        return Definition.model_validate(data).model_dump(by_alias=True) if data.get("schema_version")==2 else compile_definition(data)
     if kind == "label":
-        Draft202012Validator.check_schema(data["validation_schema"])
+        validate_json_schema(data["validation_schema"])
         if data["validation_schema"].get("type") not in {"string", "integer", "number", "array", "boolean", "object"}:
             raise ValueError("Label requires a typed validation schema")
     if kind == "prompt":
         for k in ["user_template", "system_instructions", "required_labels", "output_schema"]:
             if k not in data:
                 raise ValueError(f"Prompt field required: {k}")
-        validate_template(data["user_template"], data["required_labels"])
-        Draft202012Validator.check_schema(data["output_schema"])
+        validate_template(data["user_template"], data["required_labels"]+data.get("optional_labels",[]))
+        validate_json_schema(data["output_schema"])
         if data.get("missing_policy", "fail") not in {"fail", "unknown"}:
             raise ValueError("Invalid missing-data policy")
         # Human review is an explicit durable workflow step.
@@ -190,7 +204,7 @@ def create_asset(kind, body, u):
     except (KeyError, SchemaError) as exc:
         raise ValueError("Invalid asset schema") from exc
     with Session.begin() as s:
-        r = put(s, kind=kind, org=u.org, key=body.key, version=body.version, data=data, status="active" if kind == "label" else "draft")
+        r = put(s, kind=kind, org=GLOBAL_ORG if body.configuration_scope=="global" else u.org, key=body.key, version=body.version, data=data, status="active" if kind == "label" else "draft")
         if r.data != data:
             raise HTTPException(409, "Version already exists with different content")
         audit(s, u, "create_" + kind, r)
@@ -241,7 +255,7 @@ def update_workflow(id: str, body: Asset, u: Identity = Depends(identity)) -> Re
             raise ValueError("Cannot change asset identity")
         if body.data.get("workflow_key") != body.key or body.data.get("version") != body.version:
             raise ValueError("Definition identity must match asset identity")
-        r.data = compile_definition(body.data)
+        r.data = validate_asset("workflow",body.data)
         audit(s, u, "update_workflow", r)
         return serialize(r)
 
@@ -249,7 +263,8 @@ def update_workflow(id: str, body: Asset, u: Identity = Depends(identity)) -> Re
 def validate_workflow(id: str, u: Identity = Depends(identity)):
     admin(u)
     with Session() as s:
-        compile_definition(fetch(s, id, u, "workflow").data)
+        from .domain import validate_plan_assets
+        validate_plan_assets(s,fetch(s, id, u, "workflow").data,u.org)
         return {"valid": True, "supported_graph": "sequential_v1"}
 
 
@@ -259,6 +274,8 @@ def publish(kind, id, u):
         r = fetch(s, id, u, kind, lock=True)
         validate_asset(kind, r.data)
         if kind == "workflow":
+            from .domain import validate_plan_assets
+            r.data=validate_plan_assets(s,r.data,r.org)
             for n in r.data["activities"]:
                 if n["type"] == "ai.execute_prompt":
                     p = fetch(s, n["config"]["prompt_id"], u, "prompt")
@@ -282,10 +299,11 @@ def preview(id: str, body: Resolution, u: Identity = Depends(identity)):
     with Session() as s:
         p = fetch(s, id, u, "prompt")
         e = Record(org=u.org, project=body.project_id, report=body.report_id)
-        facts = resolve(s, e, p.data["required_labels"], "approved_only")
+        declared=p.data["required_labels"]+p.data.get("optional_labels",[])
+        facts = resolve(s, e, declared, "approved_only")
         if facts["conflicts"]:
             raise ValueError("Conflicting facts require review")
-        return {"rendered": render(p.data["user_template"], p.data["required_labels"], facts["facts"], p.data.get("missing_policy", "fail")), "evidence": facts}
+        return {"rendered": render(p.data["user_template"], declared, facts["facts"], p.data.get("missing_policy", "fail"),p.data.get("optional_labels",[])), "evidence": facts}
 
 
 def check_file(content, ext):
@@ -306,7 +324,7 @@ def check_file(content, ext):
             raise ValueError("Invalid Office archive") from exc
 
 @app.post("/api/v1/documents/upload", status_code=201)
-async def upload(file: UploadFile = File(), project_id: str = Form(), report_id: str = Form(), u: Identity = Depends(identity)) -> RecordResponse:
+async def upload(file: UploadFile = File(), project_id: str = Form(), report_id: str = Form(), classification: str = Form("unclassified"), purpose: Literal["evidence","reference"] = Form("evidence"), u: Identity = Depends(identity)) -> RecordResponse:
     scope(u, project_id, report_id)
     ext = (file.filename or "").rsplit(".", 1)[-1].lower()
     if ext not in MIMES:
@@ -316,7 +334,10 @@ async def upload(file: UploadFile = File(), project_id: str = Form(), report_id:
     key = u.org + "/" + str(uuid4()) + "." + ext
     storage.write(key, content)
     with Session.begin() as s:
-        r = put(s, kind="document", org=u.org, project=project_id, report=report_id, key=key, data={"storage_key": key, "format": ext, "mime_type": MIMES[ext], "checksum": hashlib.sha256(content).hexdigest(), "size": len(content)})
+        if classification!='unclassified':
+            from .domain import latest_metadata
+            if latest_metadata(s,'document_classification',u.org,classification) is None:raise ValueError('Choose a registered document classification')
+        r = put(s, kind="document", org=u.org, project=project_id, report=report_id, key=key, data={"filename":(file.filename or "document").replace('\\','/').split('/')[-1][:255],"classification":classification,"purpose":purpose,"storage_key": key, "format": ext, "mime_type": MIMES[ext], "checksum": hashlib.sha256(content).hexdigest(), "size": len(content)})
         audit(s, u, "upload_document", r)
         return serialize(r)
 
@@ -388,6 +409,9 @@ async def review_decision(id: str, body: Decision, u: Identity = Depends(identit
         raise HTTPException(403, "Professional role required")
     with Session.begin() as s:
         r = fetch(s, id, u, "review", lock=True)
+        if r.data.get('protocol')==2:
+            from .reviews import decide
+            return serialize(decide(s,r,body,u))
         if r.status in {"approved", "rejected"}:
             if r.status != body.decision:
                 raise HTTPException(409, "Review already finalized")
@@ -434,7 +458,9 @@ def execute_workflow(id: str, body: Execute, idempotency_key: str = Header(), u:
     if u.role not in {"platform_admin", "professional"}:
         raise HTTPException(403, "Execution role required")
     with Session.begin() as s:
-        return enqueue(s, fetch(s, id, u, "workflow"), body, u, idempotency_key)
+        w=fetch(s,id,u,'workflow')
+        if w.data.get('schema_version')==2:raise HTTPException(409,'Execute configured workflows through their registered report action or explicit admin test endpoint')
+        return enqueue(s,w,body,u,idempotency_key)
 
 @app.get("/api/v1/executions/{id}")
 def execution(id: str, u: Identity = Depends(identity)) -> ExecutionResponse:
@@ -465,6 +491,11 @@ def results(id: str, u: Identity = Depends(identity)) -> list[RecordResponse]:
 def binding(body: Binding, u: Identity = Depends(identity)) -> RecordResponse:
     admin(u)
     with Session.begin() as s:
+        from .domain import latest_metadata
+        if latest_metadata(s,'action',u.org,body.application_key+':'+body.action_id):
+            from .studio import activate
+            return serialize(activate(s,body,u))
+        if body.configuration_scope!='organization' or body.source_rule_id:raise ValueError('Register the action before configuring scoped bindings')
         w = fetch(s, body.workflow_id, u, "workflow")
         if w.status != "published":
             raise ValueError("Binding requires a published version")
@@ -480,12 +511,16 @@ def actions(report_type: str, section_id: str, u: Identity = Depends(identity)) 
         return [r for r in rows(s, "binding", u) if r["data"]["report_type"] == report_type and r["data"]["section_id"] == section_id and r["data"]["enabled"]]
 
 @app.post("/api/v1/reports/{report_id}/sections/{section_id}/actions/{action_id}/execute", status_code=202)
-def action_execute(report_id: str, section_id: str, action_id: str, body: Execute, report_type: str, idempotency_key: str = Header(), u: Identity = Depends(identity)) -> RecordResponse:
+def action_execute(report_id: str, section_id: str, action_id: str, body: Execute, report_type: str | None = None, idempotency_key: str = Header(), u: Identity = Depends(identity)) -> RecordResponse:
     if u.role not in {"platform_admin", "professional"}:
         raise HTTPException(403, "Execution role required")
     if report_id != body.report_id:
         raise ValueError("Report path/body mismatch")
     with Session.begin() as s:
+        from .domain import latest_metadata
+        if latest_metadata(s,'action',u.org,'fliptype:'+action_id):
+            from .studio import execute_action
+            return serialize(execute_action(s,report_id,section_id,action_id,body,u,idempotency_key))
         b = s.scalar(select(Record).where(Record.kind == "binding", Record.org == u.org, Record.key == f"{report_type}:{section_id}:{action_id}"))
         if b is None or not b.data["enabled"]:
             raise HTTPException(404, "Action not found")
@@ -528,3 +563,39 @@ def resolve_conflict(body: FactResolutionDecision,u: Identity=Depends(identity))
         r=put(s,kind='fact',org=u.org,project=selected.project,report=selected.report,key=str(uuid4()),status='approved',data={**selected.data,'supersedes':supersedes,'override_actor':u.sub,'override_comment':body.comment,'selected_fact_id':selected.id})
         audit(s,u,'resolve_fact_conflict',r)
         return serialize(r)
+
+from .studio import router as studio_router
+app.include_router(studio_router)
+
+@app.post('/api/v1/documents/{id}/versions',status_code=201)
+async def document_version(id:str,file:UploadFile=File(),u:Identity=Depends(identity)):
+    content=await file.read(settings.max_upload_bytes+1)
+    with Session.begin() as s:
+        old=fetch(s,id,u,'document',lock=True)
+        if old.status=='superseded':raise HTTPException(409,'Upload a new version from the current document')
+        ext=(file.filename or '').rsplit('.',1)[-1].lower()
+        if ext!=old.data['format']:raise ValueError('A new source version must retain its document format')
+        check_file(content,ext)
+        key=u.org+'/'+str(uuid4())+'.'+ext
+        storage.write(key,content)
+        data={**old.data,'storage_key':key,'checksum':hashlib.sha256(content).hexdigest(),'size':len(content),'filename':(file.filename or 'document').replace('\\','/').split('/')[-1][:255],'previous_document_id':old.id,'logical_document_id':old.data.get('logical_document_id',old.id)}
+        data.pop('superseded_by',None)
+        new=put(s,kind='document',org=old.org,project=old.project,report=old.report,key=key,version=old.version+1,data=data)
+        old.status='superseded';old.data={**old.data,'superseded_by':new.id}
+        affected=[]
+        for f in s.scalars(select(Record).where(Record.kind=='fact',Record.org==old.org,Record.project==old.project,Record.report==old.report)):
+            if f.data.get('document_id')==old.id:f.data={**f.data,'stale':True};affected.append(f.id)
+        for r in s.scalars(select(Record).where(Record.kind=='result',Record.org==old.org,Record.project==old.project,Record.report==old.report)):
+            if set(affected)&set(r.data.get('input_fact_ids',[])):r.data={**r.data,'stale':True}
+        audit(s,u,'create_source_version',new)
+        return serialize(new)
+
+@app.put('/api/v1/prompts/{id}')
+def update_prompt(id:str,body:Asset,u:Identity=Depends(identity)):
+    admin(u)
+    with Session.begin() as s:
+        p=fetch(s,id,u,'prompt',lock=True)
+        if p.status!='draft' or p.key!=body.key or p.version!=body.version:raise HTTPException(409,'Only the same draft prompt version can be edited')
+        p.data=validate_asset('prompt',body.data)
+        audit(s,u,'update_prompt_draft',p)
+        return serialize(p)

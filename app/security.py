@@ -6,6 +6,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from .config import settings
 
+GLOBAL_ORG = "__global__"
+METADATA_KINDS = {"workflow", "prompt", "label", "binding", "binding_head", "action", "action_manifest", "source_rule", "extraction_schema", "document_classification"}
+
 class Identity(BaseModel):
     sub: str
     org: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,100}$")
@@ -38,9 +41,11 @@ def scope(u, project="", report=""):
         raise HTTPException(403, "Project/report access denied")
 
 def access(u, r):
+    if r.org == GLOBAL_ORG and r.kind in METADATA_KINDS:
+        return
     if r.org != u.org:
         raise HTTPException(404, "Not found")
-    if r.kind not in {"workflow", "prompt", "label", "binding"}:
+    if r.kind not in METADATA_KINDS:
         scope(u, r.project, r.report)
 
 

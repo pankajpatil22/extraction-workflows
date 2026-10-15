@@ -8,7 +8,10 @@ class Provider:
             if facts is None:
                 raise ValueError("Mock provider does not fabricate extracted facts; use rule extraction")
             claims = [{"text": f"{label}: {f['value']}", "fact_ids": f["fact_ids"]} for label, f in facts.items()]
-            return {"narrative": "Synthetic demonstration draft. " + "; ".join(c["text"] for c in claims), "claims": claims, "draft": True}, {}
+            output={"narrative": "Synthetic demonstration draft. " + "; ".join(c["text"] for c in claims), "claims": claims, "draft": True}
+            for key in ['missing_data','qa_flags']:
+                if key in schema.get('properties',{}):output[key]=[] if key=='missing_data' else ['Mock provider: synthetic demonstration, not live GPT']
+            return output, {}
         if not settings.ai_api_key:
             raise ValueError("AI provider credentials are missing")
         headers = {"Content-Type": "application/json"}

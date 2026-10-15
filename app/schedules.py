@@ -20,6 +20,7 @@ router = APIRouter(prefix='/api/v1/schedules')
 class ScheduleBody(BaseModel):
     model_config = ConfigDict(extra='forbid')
     workflow_id: str
+    binding_id: str | None = None
     project_id: str
     report_id: str
     cron: str = Field(min_length=9, max_length=100)
@@ -45,6 +46,16 @@ def checked(body, u, s):
     if w.status != 'published':
         raise ValueError('Schedules require published workflow versions')
     validate(body.inputs, w.data['input_schema'])
+    if w.data.get('schema_version')==2:
+        from .domain import report,fetch,readiness,validate_compatibility
+        if not body.binding_id:raise ValueError('Configured workflows require an explicitly pinned binding revision')
+        binding=fetch(s,body.binding_id,u,'binding')
+        if binding.data['workflow_id']!=w.id:raise ValueError('Schedule binding/workflow mismatch')
+        action=get_record(s,binding.data['action_record_id'],'action')
+        r=report(s,body.report_id,u)
+        validate_compatibility(s,w,action,u.org,binding.data.get('source_rule_id'))
+        state=readiness(s,r,action,binding,body.inputs.get('document_id'))
+        if not state['ready']:raise ValueError('Schedule prerequisites are not ready: '+', '.join(state['disabled_reasons']))
     if 'document_id' in body.inputs:
         d = get_record(s, body.inputs['document_id'], 'document')
         access(u, d)
@@ -139,6 +150,20 @@ async def scheduled_payload(args:dict)->dict:
         w=get_record(s,schedule.data['workflow_id'],'workflow')
         if w.org!=schedule.org or w.status!='published':
             raise ApplicationError('Invalid published workflow',non_retryable=True)
+        if w.data.get('schema_version')==2:
+            from .domain import report,pin_execution,digest
+            from .security import Identity
+            u=Identity(sub='schedule:'+schedule.data['actor'],org=schedule.org,role='platform_admin')
+            r=report(s,schedule.report,u,lock=True)
+            b=get_record(s,schedule.data['binding_id'],'binding')
+            a=get_record(s,b.data['action_record_id'],'action')
+            previous=s.scalar(select(Record).where(Record.kind=='execution',Record.org==schedule.org,Record.project==schedule.project,Record.report==schedule.report,Record.key==digest({'idempotency_key':args['workflow_id']})))
+            if previous:e=previous
+            else:
+                try:e=pin_execution(s,r,a,b,w,schedule.data['inputs'],u,args['workflow_id'])
+                except HTTPException as exc:raise ApplicationError('Scheduled sources or approval prerequisites are not ready',non_retryable=True) from None
+                e.status='scheduled';e.data={**e.data,'schedule_id':schedule.id}
+            return {'execution_id':e.id,'plan':e.data['plan'],'inputs':e.data['inputs']}
         key=hashlib.sha256(args['workflow_id'].encode()).hexdigest()
         e=put(s,kind='execution',org=schedule.org,project=schedule.project,report=schedule.report,key=key,status='scheduled',data={'workflow_id':w.id,'plan':w.data,'inputs':schedule.data['inputs'],'schedule_id':schedule.id,'actor':schedule.data['actor']})
         return {'execution_id':e.id,'plan':e.data['plan'],'inputs':e.data['inputs']}

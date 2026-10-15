@@ -51,7 +51,7 @@ async def deliver_reviews(client):
     with Session() as s:
         decisions = s.scalars(select(Record).where(Record.kind == "review", Record.status.in_(["approved", "rejected", "correction_requested"]))).all()
     for r in decisions:
-        if r.data.get("signal_delivered"):
+        if r.data.get("protocol")==2 or r.data.get("signal_delivered"):
             continue
         try:
             await client.get_workflow_handle(r.data["execution_id"]).signal("review_changed")
@@ -63,6 +63,20 @@ async def deliver_reviews(client):
             if current.status == r.status:
                 current.data = {**current.data, "signal_delivered": True}
 
+async def deliver_outbox(client):
+    from .db import OutboxEvent
+    with Session() as s:
+        pending=s.scalars(select(OutboxEvent).where(OutboxEvent.status=='pending')).all()
+    for event in pending:
+        try:
+            await client.get_workflow_handle(event.execution_id).signal('review_changed')
+        except Exception:
+            with Session.begin() as s:
+                current=s.get(OutboxEvent,event.id);current.attempts+=1
+            continue
+        with Session.begin() as s:
+            current=s.get(OutboxEvent,event.id);current.status='delivered';current.attempts+=1
+
 async def loop():
     while True:
         try:
@@ -70,6 +84,7 @@ async def loop():
             while True:
                 await dispatch_once(client)
                 await deliver_reviews(client)
+                await deliver_outbox(client)
                 from .schedules import reconcile
                 await reconcile(client)
                 await asyncio.sleep(1)

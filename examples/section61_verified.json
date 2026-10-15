@@ -1,0 +1,225 @@
+{
+  "counts_execution": "61773b89-7bd2-40a7-91c5-cf671e00ef2f",
+  "discussion_execution": "739252a0-e841-4690-8904-d6cc3c2b6f59",
+  "counts": {
+    "id": "25fa9ae3-af5d-473c-bf07-971f2ac710eb",
+    "kind": "result",
+    "organization_id": "verified-0399422a10cb",
+    "project_id": "project-demo",
+    "report_id": "report-demo",
+    "key": "61773b89-7bd2-40a7-91c5-cf671e00ef2f:save",
+    "version": 1,
+    "status": "proposed",
+    "data": {
+      "execution_id": "61773b89-7bd2-40a7-91c5-cf671e00ef2f",
+      "output": {
+        "counts": {
+          "columns": [
+            "0-1/8 mile",
+            "1/8-1/4 mile"
+          ],
+          "rows": [
+            {
+              "database": "UST",
+              "counts": {
+                "0-1/8 mile": 0,
+                "1/8-1/4 mile": 2
+              },
+              "location": {
+                "page": 1,
+                "unit": 0,
+                "line": 2
+              },
+              "evidence": "UST | 0 | 2"
+            },
+            {
+              "database": "LUST",
+              "counts": {
+                "0-1/8 mile": 1,
+                "1/8-1/4 mile": 0
+              },
+              "location": {
+                "page": 1,
+                "unit": 0,
+                "line": 3
+              },
+              "evidence": "LUST | 1 | 0"
+            }
+          ],
+          "missing_data": [],
+          "qa_flags": []
+        },
+        "evidence_ids": [
+          "be56c3c7-d4d6-4420-916d-0deed9772500"
+        ],
+        "draft": false,
+        "missing_data": [],
+        "qa_flags": []
+      },
+      "input_fact_ids": [
+        "be56c3c7-d4d6-4420-916d-0deed9772500"
+      ],
+      "validation": "schema_and_citations_valid",
+      "review_state": "approved",
+      "action_id": "radius.extract_counts",
+      "binding_id": "faeefb87-57cc-451b-9820-5e58c1fd7d3d",
+      "binding_revision": 1,
+      "output_contract": "radius_database_counts.v1",
+      "result_handler_key": "section61_database_counts",
+      "section_id": "6.1",
+      "source_snapshot": [
+        {
+          "document_id": "d898e6dc-258a-4ee9-9f62-262de949539c",
+          "version": 1,
+          "checksum": "c2694e819d512a985b80ca5f6f651240a67788bb6ab26f16323bf143a6a1b2d7",
+          "filename": "synthetic_radius.pdf",
+          "purpose": "evidence"
+        }
+      ],
+      "expected_report_revision": 1,
+      "report_id": "report-demo",
+      "generation_state": "completed",
+      "acceptance_state": "not_accepted",
+      "application_state": "not_applied",
+      "test_execution": false,
+      "evidence_snapshot_id": "7454a0d1-241f-4e37-8400-654803314691"
+    },
+    "created_at": "2026-10-15T08:14:29.051690Z"
+  },
+  "narrative": {
+    "id": "e483fb79-4059-4415-ac1a-d27bb9896c6d",
+    "kind": "result",
+    "organization_id": "verified-0399422a10cb",
+    "project_id": "project-demo",
+    "report_id": "report-demo",
+    "key": "739252a0-e841-4690-8904-d6cc3c2b6f59:save",
+    "version": 1,
+    "status": "proposed",
+    "data": {
+      "output": {
+        "narrative": "Synthetic demonstration draft. radius.database_counts: {'columns': ['0-1/8 mile', '1/8-1/4 mile'], 'rows': [{'database': 'UST', 'counts': {'0-1/8 mile': 0, '1/8-1/4 mile': 2}, 'location': {'page': 1, 'unit': 0, 'line': 2}, 'evidence': 'UST | 0 | 2'}, {'database': 'LUST', 'counts': {'0-1/8 mile': 1, '1/8-1/4 mile': 0}, 'location': {'page': 1, 'unit': 0, 'line': 3}, 'evidence': 'LUST | 1 | 0'}], 'missing_data': [], 'qa_flags': []}",
+        "claims": [
+          {
+            "text": "radius.database_counts: {'columns': ['0-1/8 mile', '1/8-1/4 mile'], 'rows': [{'database': 'UST', 'counts': {'0-1/8 mile': 0, '1/8-1/4 mile': 2}, 'location': {'page': 1, 'unit': 0, 'line': 2}, 'evidence': 'UST | 0 | 2'}, {'database': 'LUST', 'counts': {'0-1/8 mile': 1, '1/8-1/4 mile': 0}, 'location': {'page': 1, 'unit': 0, 'line': 3}, 'evidence': 'LUST | 1 | 0'}], 'missing_data': [], 'qa_flags': []}",
+            "fact_ids": [
+              "be56c3c7-d4d6-4420-916d-0deed9772500"
+            ]
+          }
+        ],
+        "draft": true,
+        "missing_data": [],
+        "qa_flags": [
+          "Mock provider: synthetic demonstration, not live GPT"
+        ]
+      },
+      "prompt_id": "28e42629-530e-43b2-a143-82f2c7bcc819",
+      "prompt_version": 1,
+      "provider": "mock",
+      "model": "gpt-4.1-mini",
+      "usage": {},
+      "input_fact_ids": [
+        "be56c3c7-d4d6-4420-916d-0deed9772500"
+      ],
+      "resolution_id": "76183985-371a-4d5f-9e7e-8592fa171c26",
+      "validation": "schema_and_citations_valid",
+      "professional_review_required": true,
+      "execution_id": "739252a0-e841-4690-8904-d6cc3c2b6f59",
+      "action_id": "radius.generate_discussion",
+      "binding_id": "2daa1b22-693e-4d8e-a671-c8fa5b436039",
+      "binding_revision": 1,
+      "output_contract": "radius_factual_discussion.v1",
+      "result_handler_key": "section61_factual_discussion",
+      "section_id": "6.1",
+      "source_snapshot": [
+        {
+          "document_id": "d898e6dc-258a-4ee9-9f62-262de949539c",
+          "version": 1,
+          "checksum": "c2694e819d512a985b80ca5f6f651240a67788bb6ab26f16323bf143a6a1b2d7",
+          "filename": "synthetic_radius.pdf",
+          "purpose": "evidence"
+        }
+      ],
+      "expected_report_revision": 2,
+      "report_id": "report-demo",
+      "generation_state": "completed",
+      "acceptance_state": "not_accepted",
+      "application_state": "not_applied",
+      "test_execution": false,
+      "evidence_snapshot_id": "5dfcac1d-c3aa-4191-88e0-f2560f4aaafb"
+    },
+    "created_at": "2026-10-15T08:14:30.336296Z"
+  },
+  "test_report": {
+    "id": "e1fe9704-836e-443e-b505-20e5b9ec80ba",
+    "kind": "test_report",
+    "organization_id": "verified-0399422a10cb",
+    "project_id": "project-demo",
+    "report_id": "report-demo",
+    "key": "report-demo",
+    "version": 1,
+    "status": "active",
+    "data": {
+      "report_id": "report-demo",
+      "project_id": "project-demo",
+      "title": "Synthetic radius workbench",
+      "report_type": "phase_i_esa",
+      "template_version": "v1",
+      "revision": 3,
+      "sections": {
+        "6.1": {
+          "database_counts": {
+            "columns": [
+              "0-1/8 mile",
+              "1/8-1/4 mile"
+            ],
+            "rows": [
+              {
+                "database": "UST",
+                "counts": {
+                  "0-1/8 mile": 0,
+                  "1/8-1/4 mile": 2
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 2
+                },
+                "evidence": "UST | 0 | 2"
+              },
+              {
+                "database": "LUST",
+                "counts": {
+                  "0-1/8 mile": 1,
+                  "1/8-1/4 mile": 0
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 3
+                },
+                "evidence": "LUST | 1 | 0"
+              }
+            ],
+            "missing_data": [],
+            "qa_flags": []
+          },
+          "factual_discussion": "Synthetic demonstration draft. radius.database_counts: {'columns': ['0-1/8 mile', '1/8-1/4 mile'], 'rows': [{'database': 'UST', 'counts': {'0-1/8 mile': 0, '1/8-1/4 mile': 2}, 'location': {'page': 1, 'unit': 0, 'line': 2}, 'evidence': 'UST | 0 | 2'}, {'database': 'LUST', 'counts': {'0-1/8 mile': 1, '1/8-1/4 mile': 0}, 'location': {'page': 1, 'unit': 0, 'line': 3}, 'evidence': 'LUST | 1 | 0'}], 'missing_data': [], 'qa_flags': []}"
+        }
+      },
+      "accepted_results": {
+        "radius.extract_counts": "25fa9ae3-af5d-473c-bf07-971f2ac710eb",
+        "radius.generate_discussion": "e483fb79-4059-4415-ac1a-d27bb9896c6d"
+      },
+      "integration_demo": true,
+      "notes": ""
+    },
+    "created_at": "2026-10-15T08:14:27.720007+00:00"
+  },
+  "extraction_count_unchanged": true,
+  "verification": {
+    "synthetic_fixture": true,
+    "provider": "mock",
+    "live_fliptype_integration": false,
+    "transport": "HTTP / PostgreSQL / Temporal / Docker"
+  }
+}

@@ -1,5 +1,9 @@
 # FlipType Workflow Engine
 
+The administration and integration workbench is now included under `admin-ui/` (React/TypeScript + React Flow). Open the standalone UI on **port 3000** after Docker startup. It is separate from Temporal's monitoring UI on port 8233. The complete current implementation report, examples, limitations, and upgrade steps are in [docs/ENHANCEMENT_IMPLEMENTATION.md](docs/ENHANCEMENT_IMPLEMENTATION.md).
+
+The Section 6.1 path is functional: configure and publish a workflow, activate its immutable button-binding revision, upload a Radius Report, extract/review labeled counts, accept a proposed structured result, generate a factual draft from the approved evidence, and accept it through a revision-aware **test-report** adapter. The default provider is explicitly mocked; live FlipType report saving is not enabled.
+
 Independent Python 3.12 / FastAPI / Temporal service for document-backed environmental report drafting. No FlipType frontend or backend code is needed or changed. The implementation lives in pankajpatil22/extraction-workflows and remains independent of the FlipType frontend and backend repositories.
 
 The functional example uploads a **synthetic** building permit PDF, extracts construction year **1987** and current use **warehouse**, persists candidate facts and labels, waits for a professional decision, resolves approved evidence, renders a published prompt, and saves a cited **draft**. The default AI provider is a deterministic mock, clearly identified in every result. It is not a live GPT response.
@@ -35,7 +39,7 @@ BUILDX_CONFIG=/tmp/fliptype-buildx docker build \
 docker compose up -d --no-build
 ```
 
-The CA bundle is a temporary BuildKit mount, not embedded credentials. TLS and lockfile artifact hashes remain verified. Temporal's internal local connections are excluded from HTTP proxying explicitly. The dev server persists its own SQLite database in its volume, separate from the PostgreSQL application database. Its integrated Web UI listens on port **8233**; API/OpenAPI use **8000** and `/docs`; Temporal gRPC uses **7233**. These ports bind to the host loopback interface. Cloud onboarding does not provide web previews.
+The CA bundle is a temporary BuildKit mount, not embedded credentials. TLS and lockfile artifact hashes remain verified. Temporal's internal local connections are excluded from HTTP proxying explicitly. The admin UI is served by nginx on port **3000**, proxying authenticated API calls to FastAPI. The dev server persists its own SQLite database in its volume, separate from the PostgreSQL application database. Its integrated Web UI listens on port **8233**; API/OpenAPI use **8000** and `/docs`; Temporal gRPC uses **7233**. These ports bind to the host loopback interface. Cloud onboarding does not provide web previews.
 
 For native development, run infrastructure and migrations, then API and worker in separate terminals:
 
@@ -67,7 +71,7 @@ Discover schemas with `GET /api/v1/activities`. Implemented version `1.0.0` type
 
 `examples/sample_document_workflow.json` is a complete sequential graph; replace its published prompt ID before creating it. `scripts/build_examples.py` builds the same definition programmatically. Workflow and prompt assets use an envelope: `{ "key": "...", "version": 1, "data": { ... } }`.
 
-Each node declares `id`, `type`, `version`, `config`, and `inputs`. Input mappings are restricted to `input.document_id` or `steps.<earlier-node>.<output-port>`. Types must match registry ports. `connections` must describe the exact ordered chain. `outputs` maps named workflow outputs to references. Workflow inputs are validated against its JSON Schema. Arbitrary code, forward references, unknown activity versions, cycles, parallelism, conditional branches, and arbitrary expression evaluation are rejected.
+Each node declares `id`, `type`, `version`, `config`, and `inputs`. Input mappings are restricted to `input.document_id` or `steps.<earlier-node>.<output-port>`. Types must match registry ports. `connections` for legacy v1 must describe the exact ordered chain. The v2 schema adds explicit true/false branches with one terminal and validates that every referenced data value dominates its consumer. Editor positions are persisted independently from execution connections. `outputs` maps named workflow outputs to references. Workflow inputs are validated against its JSON Schema. Arbitrary code, unsafe branch references, unknown activity versions, cycles, parallelism, and unrestricted expression evaluation are rejected. V1 retains its sequential-only semantics; v2 supports bounded explicit conditions.
 
 Publishing validates the graph and referenced prompt versions. Published definitions cannot be edited; create a new version. Execution stores the entire selected plan and immutable prompt record ID. Label mappings use `target_version` (defaults to 1), not an implicit moving latest version. Keep `@1.0.0` activity implementations compatible with running workflows; deploy breaking implementations under a new activity/workflow version and separate task queue. Provider operator settings are deployment configuration; recording a model name does not guarantee a provider's underlying model weights remain fixed.
 
@@ -176,10 +180,10 @@ This is a working initial backend, not a production deployment certification. Be
 - Add organization-wide authorization integration/key rotation, ingress TLS/rate limits, isolated document-processing workers, and operational resource budgets.
 - Add database-level tenant policies and further kind-specific relational constraints; current JSON record schemas and internal references are enforced principally in application code. Lists are capped at 500 and do not yet offer cursor pagination.
 - Add provider-specific live tests, storage lifecycle/encryption/retention, malware scanning, OCR/chunking where needed, and observability with sensitive-data controls.
-- Add advanced graph structures only with an executable deterministic interpreter and tests. No visual editor, conditional/parallel graphs, automatic missing-data branching, or report-content write-back is included.
+- Add advanced graph structures only with an executable deterministic interpreter and tests. The v2 editor and runner support sequential plans, durable review gates, and explicit conditional branches. Parallel graphs and cycles remain rejected. The supplied host write-back is a labeled, revision-aware integration demo; live FlipType save integration remains external.
 
-Migration 002 adds provenance FKs and label-resolution indexes. Apply migrations through Alembic; do not use automatic create_all in application startup. Unit tests create isolated SQLite tables; the demonstrated deployment uses PostgreSQL. Operational database/Temporal snapshots and live processes are separate; restart services in new cloud tasks rather than assuming process survival.
+Migration 002 adds provenance FKs and label-resolution indexes. Migration 003 adds the transactional review outbox and administration index; the new concepts reuse existing scoped records. Apply migrations through Alembic; do not use automatic create_all in application startup. Unit tests create isolated SQLite tables; the demonstrated deployment uses PostgreSQL. Operational database/Temporal snapshots and live processes are separate; restart services in new cloud tasks rather than assuming process survival.
 
 ## Next enhancement
 
-The [button-based workflow configuration and document intelligence enhancement prompt](docs/NEXT_ENHANCEMENT_PROMPT.md) records the next requested development task. It describes planned functionality, not features already implemented.
+The [saved enhancement prompt](docs/NEXT_ENHANCEMENT_PROMPT.md) preserves the requested specification. See the [implementation report](docs/ENHANCEMENT_IMPLEMENTATION.md) for the actual working behavior, validation evidence, and remaining limits; the specification itself is not a completion claim.

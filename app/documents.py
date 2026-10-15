@@ -17,7 +17,12 @@ def extract(content, kind, heartbeat=lambda: None):
             metadata = doc.metadata
             for n, p in enumerate(doc):
                 text = p.get_text()
-                pages.append({"page": n+1, "text": text, "blocks": [{"bbox": list(b[:4]), "text": b[4]} for b in p.get_text("blocks") if b[6] == 0], "status": "completed" if text.strip() else "requires_ocr"})
+                try:
+                    tables=[{'rows':table.extract(),'bbox':list(table.bbox)} for table in p.find_tables(strategy='lines').tables]
+                    table_status='completed'
+                except (ValueError,RuntimeError):
+                    tables=[];table_status='unavailable'
+                pages.append({"page": n+1, "width":p.rect.width,"height":p.rect.height,"tables":tables,"table_detection_status":table_status,"text": text, "blocks": [{"bbox": list(b[:4]), "text": b[4]} for b in p.get_text("blocks") if b[6] == 0], "status": "completed" if text.strip() else "requires_ocr"})
                 heartbeat()
     elif kind == "docx":
         doc = Document(io.BytesIO(content))

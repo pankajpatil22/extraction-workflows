@@ -109,3 +109,64 @@ async def test_cancel_requested_reconciles_already_completed_execution():
     with Session.begin() as s:s.get(Record,id).status='cancel_requested'
     await dispatch_once(client)
     with Session() as s:assert s.get(Record,id).status=='completed'
+
+@pytest.mark.asyncio
+async def test_v2_conditional_execution_and_replay():
+    from app.activities import ACTIVITIES,review_state
+    with Session.begin() as s:
+        doc=put(s,kind='document',org='a',project='p',report='r',key='doc',data={});did=doc.id
+    plan=compile_definition({'schema_version':2,'workflow_key':'branch-replay','name':'branch','version':1,'input_schema':{'type':'object','properties':{'id':{'type':'string'}}},'activities':[
+        {'id':'branch','type':'control.condition','inputs':{'value':'input.id'},'config':{'operator':'exists'}},
+        {'id':'yes','type':'document.load','inputs':{'document_id':'input.id'}},
+        {'id':'no','type':'document.load','inputs':{'document_id':'input.id'}},
+        {'id':'end','type':'document.load','inputs':{'document_id':'input.id'}}],
+        'connections':[{'from':'branch','to':'yes','when':True},{'from':'branch','to':'no','when':False},{'from':'yes','to':'end'},{'from':'no','to':'end'}],'outputs':{'document_id':'steps.end.document_id'}})
+    client=await connect();queue='test-'+str(uuid4());id=execution()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        async with Worker(client,task_queue=queue,workflows=[DynamicWorkflow],activities=[*ACTIVITIES,execution_status,review_state],activity_executor=pool):
+            h=await client.start_workflow(DynamicWorkflow.run,{'execution_id':id,'plan':plan,'inputs':{'id':did}},id=id,task_queue=queue)
+            assert await asyncio.wait_for(h.result(),15)=={'document_id':did}
+            await Replayer(workflows=[DynamicWorkflow]).replay_workflow(await h.fetch_history())
+    with Session() as s:
+        from sqlalchemy import select
+        steps=s.scalars(select(Record).where(Record.kind=='activity_execution')).all()
+        assert {r.data['node_id'] for r in steps}=={'branch','yes','end'}
+
+@pytest.mark.asyncio
+async def test_review_outbox_survives_worker_restart_and_duplicate_delivery(client,auth):
+    from app.activities import ACTIVITIES,review_state
+    from app.dispatch import deliver_outbox
+    from app.db import OutboxEvent
+    from sqlalchemy import select,func
+    with Session.begin() as s:
+        d=put(s,kind='document',org='a',project='p',report='r',key='doc',data={'purpose':'evidence'})
+        f=put(s,kind='fact',org='a',project='p',report='r',key='candidate',status='pending',data={'document_id':d.id,'value':0,'labels':[]})
+        fid=f.id
+    id=execution()
+    with Session.begin() as s:s.get(Record,id).data={'protocol':2}
+    plan=compile_definition({'schema_version':2,'workflow_key':'durable-review','name':'Durable review','version':1,'input_schema':{'type':'object','properties':{'fact_ids':{'type':'array'}}},'activities':[{'id':'review','type':'control.wait_for_review','inputs':{'fact_ids':'input.fact_ids'},'config':{'deadline_seconds':120}}],'connections':[],'outputs':{'fact_ids':'steps.review.fact_ids'}})
+    temporal=await connect();queue='test-'+str(uuid4())
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        async with Worker(temporal,task_queue=queue,workflows=[DynamicWorkflow],activities=[*ACTIVITIES,review_state,execution_status],activity_executor=pool):
+            h=await temporal.start_workflow(DynamicWorkflow.run,{'execution_id':id,'plan':plan,'inputs':{'fact_ids':[fid]}},id=id,task_queue=queue)
+            rid=await wait_for_review(id)
+        # No worker is running. The API still commits a professional decision and delivery intent.
+        body={'decision':'approved','decision_id':str(uuid4()),'expected_revision':1,'comment':'Verified explicit zero'}
+        response=client.post('/api/v1/reviews/'+rid+'/decision',headers=auth,json=body)
+        assert response.status_code==200,response.text
+        assert client.post('/api/v1/reviews/'+rid+'/decision',headers=auth,json=body).status_code==200
+        class Unavailable:
+            def get_workflow_handle(self,id):return self
+            async def signal(self,*args):raise ConnectionError('Temporary Temporal outage')
+        await deliver_outbox(Unavailable())
+        with Session() as s:
+            event=s.scalar(select(OutboxEvent));assert event.status=='pending' and event.attempts==1
+        await deliver_outbox(temporal);await deliver_outbox(temporal)
+        # Signal delivery before a worker reaches its wait cannot lose the committed decision.
+        async with Worker(temporal,task_queue=queue,workflows=[DynamicWorkflow],activities=[*ACTIVITIES,review_state,execution_status],activity_executor=pool):
+            assert await asyncio.wait_for(h.result(),15)=={'fact_ids':[fid]}
+            await Replayer(workflows=[DynamicWorkflow]).replay_workflow(await h.fetch_history())
+    with Session() as s:
+        assert s.scalar(select(func.count()).select_from(OutboxEvent))==1
+        assert s.scalar(select(OutboxEvent)).status=='delivered'
+        assert s.scalar(select(func.count()).select_from(Record).where(Record.kind=='review'))==1

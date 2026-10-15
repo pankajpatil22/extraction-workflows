@@ -21,7 +21,7 @@ class Record(Base):
     data: Mapped[dict] = mapped_column(JSON, default=dict)
     created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
-    __table_args__ = (UniqueConstraint("kind", "org", "project", "report", "key", "version"), Index("ix_scope_kind", "org", "project", "report", "kind"))
+    __table_args__ = (UniqueConstraint("kind", "org", "project", "report", "key", "version"), Index("ix_scope_kind", "org", "project", "report", "kind"), Index("ix_records_administration", "kind", "org", "status", "created"))
 
 engine = create_engine(settings.database_url, pool_pre_ping=True)
 Session = sessionmaker(engine, expire_on_commit=False)
@@ -73,3 +73,13 @@ class FactAssignment(Base):
     project: Mapped[str] = mapped_column(String(100))
     report: Mapped[str] = mapped_column(String(100))
     __table_args__ = (Index('ix_label_resolution', 'org','project','report','label_key'),)
+
+class OutboxEvent(Base):
+    __tablename__ = 'outbox_events'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    operation_key: Mapped[str] = mapped_column(String(200), unique=True)
+    execution_id: Mapped[str] = mapped_column(ForeignKey('records.id', ondelete='RESTRICT'))
+    decision_id: Mapped[str] = mapped_column(ForeignKey('records.id', ondelete='RESTRICT'))
+    status: Mapped[str] = mapped_column(String(30), default='pending', index=True)
+    attempts: Mapped[int] = mapped_column(default=0)
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

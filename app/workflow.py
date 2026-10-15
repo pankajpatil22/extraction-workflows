@@ -40,7 +40,8 @@ class DynamicWorkflow:
                 steps[node["id"]] = output
                 if node["type"] == "control.wait_for_review":
                     self.state = "waiting_review"
-                    deadline = workflow.now() + timedelta(days=30)
+                    signal_only = workflow.patched("signal-driven-review-v1")
+                    deadline = None if signal_only else workflow.now() + timedelta(days=30)
                     while True:
                         self.wake = False
                         status = await workflow.execute_activity("review_status", output, start_to_close_timeout=timedelta(seconds=30))
@@ -48,10 +49,10 @@ class DynamicWorkflow:
                             break
                         if status == "rejected":
                             raise RuntimeError("Professional review rejected")
-                        if workflow.now() >= deadline:
+                        if deadline is not None and workflow.now() >= deadline:
                             raise RuntimeError("Professional review timed out after 30 days")
                         try:
-                            await workflow.wait_condition(lambda: self.wake, timeout=timedelta(hours=1))
+                            await workflow.wait_condition(lambda: self.wake, timeout=None if signal_only else timedelta(hours=1))
                         except asyncio.TimeoutError:
                             pass
                     self.state = "running"
@@ -85,16 +86,19 @@ class DynamicWorkflow:
                 output=await workflow.execute_activity(node['type']+'@'+node['version'],{'execution_id':id,'node':node,'args':args},start_to_close_timeout=timedelta(minutes=5),retry_policy=RetryPolicy(initial_interval=timedelta(seconds=1),maximum_attempts=3))
                 if node['type']=='control.wait_for_review':
                     self.state='waiting_review'
-                    deadline=workflow.now()+timedelta(seconds=node['config'].get('deadline_seconds',2592000))
+                    signal_driven=workflow.patched('signal-driven-review-v1')
+                    seconds=node['config'].get('deadline_seconds') if signal_driven else node['config'].get('deadline_seconds',2592000)
+                    deadline=workflow.now()+timedelta(seconds=seconds) if seconds is not None else None
                     while True:
                         self.wake=False
                         decision=await workflow.execute_activity('review_state',{'review_id':output['review_id']},start_to_close_timeout=timedelta(seconds=30))
                         if decision['status']=='approved':
                             output={**output,'fact_ids':decision['fact_ids']};break
                         if decision['status'] in {'rejected','cancelled','expired'}:raise RuntimeError('Review did not approve the evidence')
-                        remaining=deadline-workflow.now()
-                        if remaining.total_seconds()<=0:raise RuntimeError('Professional review deadline exceeded')
-                        try:await workflow.wait_condition(lambda:self.wake,timeout=min(remaining,timedelta(hours=1)))
+                        remaining=deadline-workflow.now() if deadline is not None else None
+                        if remaining is not None and remaining.total_seconds()<=0:raise RuntimeError('Professional review deadline exceeded')
+                        timeout=remaining if signal_driven else min(remaining,timedelta(hours=1))
+                        try:await workflow.wait_condition(lambda:self.wake,timeout=timeout)
                         except asyncio.TimeoutError:pass
                 steps[current]=output
                 edges=[c for c in plan['connections'] if c['from']==current]

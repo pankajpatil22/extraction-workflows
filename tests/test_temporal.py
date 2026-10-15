@@ -133,7 +133,8 @@ async def test_v2_conditional_execution_and_replay():
         assert {r.data['node_id'] for r in steps}=={'branch','yes','end'}
 
 @pytest.mark.asyncio
-async def test_review_outbox_survives_worker_restart_and_duplicate_delivery(client,auth):
+@pytest.mark.parametrize("deadline_seconds", [None, 120])
+async def test_review_outbox_survives_worker_restart_and_duplicate_delivery(client,auth,deadline_seconds):
     from app.activities import ACTIVITIES,review_state
     from app.dispatch import deliver_outbox
     from app.db import OutboxEvent
@@ -144,12 +145,21 @@ async def test_review_outbox_survives_worker_restart_and_duplicate_delivery(clie
         fid=f.id
     id=execution()
     with Session.begin() as s:s.get(Record,id).data={'protocol':2}
-    plan=compile_definition({'schema_version':2,'workflow_key':'durable-review','name':'Durable review','version':1,'input_schema':{'type':'object','properties':{'fact_ids':{'type':'array'}}},'activities':[{'id':'review','type':'control.wait_for_review','inputs':{'fact_ids':'input.fact_ids'},'config':{'deadline_seconds':120}}],'connections':[],'outputs':{'fact_ids':'steps.review.fact_ids'}})
+    plan=compile_definition({'schema_version':2,'workflow_key':'durable-review','name':'Durable review','version':1,'input_schema':{'type':'object','properties':{'fact_ids':{'type':'array'}}},'activities':[{'id':'review','type':'control.wait_for_review','inputs':{'fact_ids':'input.fact_ids'},'config':{} if deadline_seconds is None else {'deadline_seconds':deadline_seconds}}],'connections':[],'outputs':{'fact_ids':'steps.review.fact_ids'}})
     temporal=await connect();queue='test-'+str(uuid4())
     with ThreadPoolExecutor(max_workers=2) as pool:
         async with Worker(temporal,task_queue=queue,workflows=[DynamicWorkflow],activities=[*ACTIVITIES,review_state,execution_status],activity_executor=pool):
             h=await temporal.start_workflow(DynamicWorkflow.run,{'execution_id':id,'plan':plan,'inputs':{'fact_ids':[fid]}},id=id,task_queue=queue)
             rid=await wait_for_review(id)
+            for _ in range(50):
+                history=await h.fetch_history()
+                if any(event.HasField('workflow_task_completed_event_attributes') for event in history.events[-2:]):
+                    break
+                await asyncio.sleep(.1)
+            timers=[event for event in history.events if event.HasField('timer_started_event_attributes')]
+            assert len(timers)==(0 if deadline_seconds is None else 1)
+            if timers:
+                assert timers[0].timer_started_event_attributes.start_to_fire_timeout.seconds <= deadline_seconds
         # No worker is running. The API still commits a professional decision and delivery intent.
         body={'decision':'approved','decision_id':str(uuid4()),'expected_revision':1,'comment':'Verified explicit zero'}
         response=client.post('/api/v1/reviews/'+rid+'/decision',headers=auth,json=body)

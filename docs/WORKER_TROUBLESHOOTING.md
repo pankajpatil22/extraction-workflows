@@ -59,3 +59,11 @@ uv run python -m scripts.smoke_worker_recovery --allow-worker-restart
 ```
 
 This explicitly stops and starts the local worker; it never deletes volumes or histories. Normal authentication remains enforced unless the existing strictly local authentication setting is enabled.
+
+## Review timers
+
+New executions no longer poll review state on an hourly timer. A review without an explicitly configured `deadline_seconds` waits durably for its decision signal, with no review timer. New count-workflow templates omit the automatic deadline. Approval/rejection and cancellation remain required actions; removing a timer does not approve evidence or complete a pending review.
+
+An explicitly configured deadline remains enforced and creates one deadline timer rather than hourly polling. For an already published plan containing `deadline_seconds`, duplicate/edit the draft, remove that setting, publish and activate the new version to obtain an untimed review. Published plans and running histories are not rewritten. The `signal-driven-review-v1` Temporal patch preserves the prior command path for executions that already entered the old review wait, so their existing timer may remain visible. Those executions can still proceed immediately on a decision signal.
+
+After updating, recreate the worker and API with `docker compose up -d --build --force-recreate worker api`. No database migration is needed.

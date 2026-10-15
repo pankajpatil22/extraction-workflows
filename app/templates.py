@@ -76,7 +76,7 @@ def counts(schema_id):
                 "review",
                 "control.wait_for_review",
                 {"fact_ids": "steps.label.fact_ids"},
-                {"deadline_seconds": 2592000},
+                {},
             ),
             ("save", "output.save_facts", {"fact_ids": "steps.review.fact_ids"}, {}),
         ],

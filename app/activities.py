@@ -153,7 +153,7 @@ def run_operation(s, e, node, args):
         if e.data.get('protocol')==2:
             from .domain import digest
             facts=[scoped(s,id,e,'fact') for id in args['fact_ids']]
-            review_data.update(protocol=2,revision=1,fingerprint=digest([{'id':f.id,'value':f.data['value'],'version':f.version} for f in facts]),deadline_seconds=cfg.get('deadline_seconds',2592000))
+            review_data.update(protocol=2,revision=1,fingerprint=digest([{'id':f.id,'value':f.data['value'],'version':f.version} for f in facts]),deadline_seconds=cfg.get('deadline_seconds'))
         r = put(s, kind="review", key=key, status="pending", data=review_data, **kw)
         e.status = "waiting_review"
         return {"review_id": r.id}

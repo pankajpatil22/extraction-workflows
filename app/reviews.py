@@ -44,9 +44,9 @@ def decide(s, r, body, u):
     deadline = r.created
     if deadline.tzinfo is None:
         deadline = deadline.replace(tzinfo=timezone.utc)
-    if (datetime.now(timezone.utc) - deadline).total_seconds() > r.data[
-        "deadline_seconds"
-    ]:
+    if r.data.get("deadline_seconds") is not None and (
+        datetime.now(timezone.utc) - deadline
+    ).total_seconds() > r.data["deadline_seconds"]:
         raise HTTPException(409, "Review deadline has expired")
     facts = [fetch(s, id, u, "fact", lock=True) for id in r.data["fact_ids"]]
     if (

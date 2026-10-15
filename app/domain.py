@@ -405,6 +405,8 @@ def pin_execution(s, r, a, b, w, inputs, u, key, test=False):
             ),
         },
     }
+    from .report_templates.service import pin_mapping
+    data.update(pin_mapping(s, r, b, w, u))
     e = put(
         s,
         kind="execution",

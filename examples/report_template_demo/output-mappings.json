@@ -1,0 +1,60 @@
+[
+  {
+    "application_key": "fliptype",
+    "key": "radius-counts-mapping",
+    "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+    "workflow_id": "4f8f9449-3b86-4560-841d-420002536ac0",
+    "action_id": "radius.extract_counts",
+    "mode": "both",
+    "rules": [
+      {
+        "source_pointer": "/counts",
+        "destination_type": "form_field",
+        "destination_id": "section_6_1.database_counts",
+        "transform": "identity",
+        "options": {},
+        "requires_review": true,
+        "overwrite_policy": "propose_revision",
+        "missing_behavior": "block"
+      },
+      {
+        "source_pointer": "/counts",
+        "destination_type": "content_slot",
+        "destination_id": "report.section_6_1.database_table",
+        "transform": "identity",
+        "options": {},
+        "requires_review": true,
+        "overwrite_policy": "propose_revision",
+        "missing_behavior": "block"
+      }
+    ],
+    "output_contract": "radius_database_counts.v1",
+    "template_version": 1,
+    "workflow_version": 1,
+    "creator": "template-demo-platform_admin"
+  },
+  {
+    "application_key": "fliptype",
+    "key": "radius-discussion-mapping",
+    "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+    "workflow_id": "46d1a368-002b-4b0e-8b83-5cdacc8bf815",
+    "action_id": "radius.generate_discussion",
+    "mode": "report",
+    "rules": [
+      {
+        "source_pointer": "/narrative",
+        "destination_type": "content_slot",
+        "destination_id": "report.section_6_1.discussion",
+        "transform": "identity",
+        "options": {},
+        "requires_review": true,
+        "overwrite_policy": "propose_revision",
+        "missing_behavior": "block"
+      }
+    ],
+    "output_contract": "radius_factual_discussion.v1",
+    "template_version": 1,
+    "workflow_version": 1,
+    "creator": "template-demo-platform_admin"
+  }
+]

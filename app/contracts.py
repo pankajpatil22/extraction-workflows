@@ -208,3 +208,8 @@ def validate_json_schema(schema):
             for item in value:inspect(item)
     inspect(schema)
     Draft202012Validator.check_schema(schema)
+
+# Report rendering uses the existing registered runner and reference-only ports.
+from .report_templates.activities import REPORT_PORTS
+PORTS.update(REPORT_PORTS)
+TYPES.extend(REPORT_PORTS)

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from .config import settings
 
 GLOBAL_ORG = "__global__"
-METADATA_KINDS = {"workflow", "prompt", "label", "binding", "binding_head", "action", "action_manifest", "source_rule", "extraction_schema", "document_classification"}
+METADATA_KINDS = {"report_template", "report_assignment", "report_component", "report_brand_asset", "output_mapping", "workflow", "prompt", "label", "binding", "binding_head", "action", "action_manifest", "source_rule", "extraction_schema", "document_classification"}
 
 class Identity(BaseModel):
     sub: str

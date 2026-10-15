@@ -1,0 +1,1495 @@
+{
+  "template": {
+    "id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+    "kind": "report_template",
+    "organization_id": "template-demo-d925bdea7c",
+    "project_id": "",
+    "report_id": "",
+    "key": "phase-i-section61-9b1351cb",
+    "version": 1,
+    "status": "published",
+    "data": {
+      "schema_version": 1,
+      "report_type": "phase_i_esa",
+      "name": "Phase I ESA \u00b7 Section 6.1 demonstration",
+      "description": "Synthetic configuration; conclusions require separate professional analysis.",
+      "page": {
+        "size": "Letter",
+        "margin_top_mm": 22.0,
+        "margin_bottom_mm": 22.0,
+        "margin_left_mm": 22.0,
+        "margin_right_mm": 22.0
+      },
+      "styles": [
+        {
+          "style_id": "body",
+          "based_on": null,
+          "font_family": "Arial",
+          "font_size_pt": 11.0,
+          "font_weight": null,
+          "font_color": null,
+          "alignment": null,
+          "space_before_pt": null,
+          "space_after_pt": 8.0,
+          "line_spacing": null,
+          "indent_pt": null,
+          "keep_with_next": null
+        },
+        {
+          "style_id": "heading_1",
+          "based_on": "body",
+          "font_family": null,
+          "font_size_pt": 16.0,
+          "font_weight": "bold",
+          "font_color": "#174D45",
+          "alignment": null,
+          "space_before_pt": 14.0,
+          "space_after_pt": null,
+          "line_spacing": null,
+          "indent_pt": null,
+          "keep_with_next": true
+        },
+        {
+          "style_id": "title",
+          "based_on": "heading_1",
+          "font_family": null,
+          "font_size_pt": 24.0,
+          "font_weight": null,
+          "font_color": null,
+          "alignment": "center",
+          "space_before_pt": null,
+          "space_after_pt": null,
+          "line_spacing": null,
+          "indent_pt": null,
+          "keep_with_next": null
+        },
+        {
+          "style_id": "footer",
+          "based_on": "body",
+          "font_family": null,
+          "font_size_pt": 9.0,
+          "font_weight": null,
+          "font_color": null,
+          "alignment": null,
+          "space_before_pt": null,
+          "space_after_pt": null,
+          "line_spacing": null,
+          "indent_pt": null,
+          "keep_with_next": null
+        }
+      ],
+      "branding": {
+        "display_name": "Demonstration Environmental Consulting",
+        "primary_logo_id": "00200203-7d97-4f92-adfe-e090c403c17f",
+        "secondary_logo_id": null,
+        "header": "Phase I ESA \u00b7 Integration demonstration",
+        "footer": "Synthetic demonstration \u2014 professional review required",
+        "confidentiality": "",
+        "page_numbers": true,
+        "brand_color": "#1F2937",
+        "default_font": "Arial"
+      },
+      "sections": [
+        {
+          "section_id": "cover",
+          "parent_id": null,
+          "heading": "Phase I Environmental Site Assessment",
+          "display_number": "",
+          "numbering": "manual",
+          "enabled": true,
+          "optional": false,
+          "editable": true,
+          "include_in_toc": false,
+          "heading_level": 1,
+          "style_id": "title",
+          "page_break_before": false,
+          "elements": [
+            {
+              "element_id": "cover_logo",
+              "kind": "logo",
+              "text": "",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 55.0,
+              "height_mm": 28.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            },
+            {
+              "element_id": "cover_title",
+              "kind": "text",
+              "text": "{{ report_title }}",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "title",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            },
+            {
+              "element_id": "cover_client",
+              "kind": "text",
+              "text": "Prepared for: {{ prepared_for }}\nSite: {{ site_address }}\nProject: {{ project_number }}",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            }
+          ]
+        },
+        {
+          "section_id": "executive_summary",
+          "parent_id": null,
+          "heading": "Executive Summary",
+          "display_number": "",
+          "numbering": "manual",
+          "enabled": true,
+          "optional": false,
+          "editable": true,
+          "include_in_toc": true,
+          "heading_level": 1,
+          "style_id": "heading_1",
+          "page_break_before": true,
+          "elements": [
+            {
+              "element_id": "summary",
+              "kind": "text",
+              "text": "This demonstration report contains reviewed database counts and a factual discussion. It does not establish environmental classifications.",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            },
+            {
+              "element_id": "contents",
+              "kind": "toc",
+              "text": "",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            }
+          ]
+        },
+        {
+          "section_id": "6.1",
+          "parent_id": null,
+          "heading": "Regulatory Database Review",
+          "display_number": "6.1",
+          "numbering": "manual",
+          "enabled": true,
+          "optional": false,
+          "editable": true,
+          "include_in_toc": true,
+          "heading_level": 1,
+          "style_id": "heading_1",
+          "page_break_before": true,
+          "elements": [
+            {
+              "element_id": "database_intro",
+              "kind": "text",
+              "text": "The following counts retain the source database names and distance bands. Counts do not represent unique properties.",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            },
+            {
+              "element_id": "database_table",
+              "kind": "slot",
+              "text": "",
+              "slot_id": "report.section_6_1.database_table",
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            },
+            {
+              "element_id": "discussion",
+              "kind": "slot",
+              "text": "",
+              "slot_id": "report.section_6_1.discussion",
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            }
+          ]
+        },
+        {
+          "section_id": "9",
+          "parent_id": null,
+          "heading": "Conclusions",
+          "display_number": "9.0",
+          "numbering": "manual",
+          "enabled": true,
+          "optional": false,
+          "editable": true,
+          "include_in_toc": true,
+          "heading_level": 1,
+          "style_id": "heading_1",
+          "page_break_before": false,
+          "elements": [
+            {
+              "element_id": "conclusions_notice",
+              "kind": "text",
+              "text": "Conclusions and environmental classifications require independent professional assessment and are outside this counts-only demonstration.",
+              "slot_id": null,
+              "asset_id": null,
+              "component_id": null,
+              "style_id": "body",
+              "overrides": null,
+              "heading_level": 1,
+              "width_mm": 45.0,
+              "height_mm": 25.0,
+              "alt_text": "",
+              "page_break_before": false,
+              "condition": null
+            }
+          ]
+        }
+      ],
+      "slots": [
+        {
+          "slot_id": "report.section_6_1.database_table",
+          "section_id": "6.1",
+          "label": "Regulatory Database Counts",
+          "value_type": "table",
+          "value_schema": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "rows": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "counts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    },
+                    "location": {
+                      "type": "object"
+                    },
+                    "evidence": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "database",
+                    "counts",
+                    "location",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "missing_data": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "qa_flags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "columns",
+              "rows",
+              "missing_data",
+              "qa_flags"
+            ],
+            "additionalProperties": false
+          },
+          "required": true,
+          "editable": true,
+          "review_required": true
+        },
+        {
+          "slot_id": "report.section_6_1.discussion",
+          "section_id": "6.1",
+          "label": "Factual Discussion",
+          "value_type": "text",
+          "value_schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": true,
+          "editable": true,
+          "review_required": true
+        }
+      ],
+      "fields": [
+        {
+          "field_id": "section_6_1.database_counts",
+          "section_id": "6.1",
+          "label": "Regulatory Database Counts",
+          "description": "",
+          "content_slot": "report.section_6_1.database_table",
+          "editable": true,
+          "review_required": true,
+          "display_order": 1,
+          "default_value": null
+        }
+      ],
+      "draft_revision": 2,
+      "creator": "template-demo-platform_admin",
+      "updated_by": "template-demo-platform_admin",
+      "published_by": "template-demo-platform_admin",
+      "published_at": "2026-10-15T14:21:14.023721+00:00"
+    },
+    "created_at": "2026-10-15T14:21:13.945804+00:00"
+  },
+  "form_fields": [
+    {
+      "field_id": "section_6_1.database_counts",
+      "section_id": "6.1",
+      "label": "Regulatory Database Counts",
+      "description": "",
+      "content_slot": "report.section_6_1.database_table",
+      "editable": true,
+      "review_required": true,
+      "display_order": 1,
+      "default_value": null
+    }
+  ],
+  "mappings": [
+    {
+      "id": "756b198b-9082-4107-82ab-ec6cce2d95e9",
+      "kind": "output_mapping",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "",
+      "report_id": "",
+      "key": "radius-counts-mapping",
+      "version": 1,
+      "status": "published",
+      "data": {
+        "application_key": "fliptype",
+        "key": "radius-counts-mapping",
+        "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+        "workflow_id": "4f8f9449-3b86-4560-841d-420002536ac0",
+        "action_id": "radius.extract_counts",
+        "mode": "both",
+        "rules": [
+          {
+            "source_pointer": "/counts",
+            "destination_type": "form_field",
+            "destination_id": "section_6_1.database_counts",
+            "transform": "identity",
+            "options": {},
+            "requires_review": true,
+            "overwrite_policy": "propose_revision",
+            "missing_behavior": "block"
+          },
+          {
+            "source_pointer": "/counts",
+            "destination_type": "content_slot",
+            "destination_id": "report.section_6_1.database_table",
+            "transform": "identity",
+            "options": {},
+            "requires_review": true,
+            "overwrite_policy": "propose_revision",
+            "missing_behavior": "block"
+          }
+        ],
+        "output_contract": "radius_database_counts.v1",
+        "template_version": 1,
+        "workflow_version": 1,
+        "creator": "template-demo-platform_admin"
+      },
+      "created_at": "2026-10-15T14:21:14.094505+00:00"
+    },
+    {
+      "id": "d55b9bf4-6eb7-4871-b23e-4f007cb161a6",
+      "kind": "output_mapping",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "",
+      "report_id": "",
+      "key": "radius-discussion-mapping",
+      "version": 1,
+      "status": "published",
+      "data": {
+        "application_key": "fliptype",
+        "key": "radius-discussion-mapping",
+        "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+        "workflow_id": "46d1a368-002b-4b0e-8b83-5cdacc8bf815",
+        "action_id": "radius.generate_discussion",
+        "mode": "report",
+        "rules": [
+          {
+            "source_pointer": "/narrative",
+            "destination_type": "content_slot",
+            "destination_id": "report.section_6_1.discussion",
+            "transform": "identity",
+            "options": {},
+            "requires_review": true,
+            "overwrite_policy": "propose_revision",
+            "missing_behavior": "block"
+          }
+        ],
+        "output_contract": "radius_factual_discussion.v1",
+        "template_version": 1,
+        "workflow_version": 1,
+        "creator": "template-demo-platform_admin"
+      },
+      "created_at": "2026-10-15T14:21:14.129121+00:00"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "e236e313-9d9f-44ef-ae5d-e2269c12058b",
+      "kind": "binding",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "",
+      "report_id": "",
+      "key": "56cc8add2dc9a67a0541299536765e48288a480349c73ffc447e6c580aadacd1",
+      "version": 1,
+      "status": "active",
+      "data": {
+        "report_type": "phase_i_esa",
+        "section_id": "6.1",
+        "action_id": "radius.extract_counts",
+        "button_label": "radius.extract_counts",
+        "workflow_id": "4f8f9449-3b86-4560-841d-420002536ac0",
+        "enabled": true,
+        "application_key": "fliptype",
+        "template_version": "v1",
+        "source_rule_id": "b4ce0432-8fbe-463a-8d61-1d95481be8ef",
+        "input_mappings": {},
+        "prerequisites": [],
+        "review_required": true,
+        "output_mapping_id": "756b198b-9082-4107-82ab-ec6cce2d95e9",
+        "action_record_id": "a36cb890-5440-4ffb-8753-ab8afa9fa969",
+        "output_contract": "radius_database_counts.v1",
+        "result_handler_key": "section61_database_counts",
+        "workflow_version": 1,
+        "creator": "template-demo-platform_admin",
+        "activated_at": "2026-10-15T14:21:14.114478+00:00"
+      },
+      "created_at": "2026-10-15T14:21:14.115248Z"
+    },
+    {
+      "id": "0bcc31d9-ccde-4505-96cb-79e23c6e6a70",
+      "kind": "binding",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "",
+      "report_id": "",
+      "key": "f1940568e10f05760a3b58ada426d1ff533dcea1232ab6d1aef708247429d6eb",
+      "version": 1,
+      "status": "active",
+      "data": {
+        "report_type": "phase_i_esa",
+        "section_id": "6.1",
+        "action_id": "radius.generate_discussion",
+        "button_label": "radius.generate_discussion",
+        "workflow_id": "46d1a368-002b-4b0e-8b83-5cdacc8bf815",
+        "enabled": true,
+        "application_key": "fliptype",
+        "template_version": "v1",
+        "source_rule_id": null,
+        "input_mappings": {},
+        "prerequisites": [
+          {
+            "kind": "approved_label",
+            "key": "radius.database_counts"
+          },
+          {
+            "kind": "accepted_action",
+            "key": "radius.extract_counts"
+          }
+        ],
+        "review_required": true,
+        "output_mapping_id": "d55b9bf4-6eb7-4871-b23e-4f007cb161a6",
+        "action_record_id": "a19d3271-4ff0-422a-8e58-ab7468bc52b1",
+        "output_contract": "radius_factual_discussion.v1",
+        "result_handler_key": "section61_factual_discussion",
+        "workflow_version": 1,
+        "creator": "template-demo-platform_admin",
+        "activated_at": "2026-10-15T14:21:14.145624+00:00"
+      },
+      "created_at": "2026-10-15T14:21:14.146739Z"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "5202c460-d773-478d-9ab3-54251e565c57",
+      "kind": "report_proposal",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "project-demo",
+      "report_id": "report-demo",
+      "key": "93932715-e037-4277-9fe8-14df63beca63",
+      "version": 1,
+      "status": "accepted",
+      "data": {
+        "execution_id": "c67b9d8d-4324-4712-b6fd-5c00d247f516",
+        "result_id": "93932715-e037-4277-9fe8-14df63beca63",
+        "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+        "mapping_id": "756b198b-9082-4107-82ab-ec6cce2d95e9",
+        "expected_revision": 3,
+        "changes": {
+          "report.section_6_1.database_table": {
+            "columns": [
+              "0-1/8 mile",
+              "1/8-1/4 mile"
+            ],
+            "rows": [
+              {
+                "database": "UST",
+                "counts": {
+                  "0-1/8 mile": 0,
+                  "1/8-1/4 mile": 2
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 2
+                },
+                "evidence": "UST | 0 | 2"
+              },
+              {
+                "database": "LUST",
+                "counts": {
+                  "0-1/8 mile": 1,
+                  "1/8-1/4 mile": 0
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 3
+                },
+                "evidence": "LUST | 1 | 0"
+              }
+            ],
+            "missing_data": [],
+            "qa_flags": []
+          }
+        },
+        "targets": [
+          {
+            "slot_id": "report.section_6_1.database_table",
+            "destination_type": "form_field",
+            "destination_id": "section_6_1.database_counts"
+          },
+          {
+            "slot_id": "report.section_6_1.database_table",
+            "destination_type": "content_slot",
+            "destination_id": "report.section_6_1.database_table"
+          }
+        ],
+        "input_fact_ids": [
+          "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+        ],
+        "creator": "template-demo-professional",
+        "decision_id": "d9745e1c-512e-45c6-8fb7-014c67af9fe5",
+        "decision_digest": "462ec1730a27e554cd29fe597efb39c99a3f9d68c985078d34c8cfea92648b20",
+        "actor": "template-demo-professional",
+        "reason": "Reviewed mapped synthetic workflow output",
+        "corrections": {},
+        "applied_revision": 4,
+        "decided_at": "2026-10-15T14:21:16.606535+00:00"
+      },
+      "created_at": "2026-10-15T14:21:16.475816+00:00"
+    },
+    {
+      "id": "7a3dfd44-c774-4c80-a75c-74bf3e860054",
+      "kind": "report_proposal",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "project-demo",
+      "report_id": "report-demo",
+      "key": "fbe11724-ae87-4a65-93fd-05e7408f45ab",
+      "version": 1,
+      "status": "accepted",
+      "data": {
+        "execution_id": "7eec3523-b598-4b0b-9a54-cd4a168b1578",
+        "result_id": "fbe11724-ae87-4a65-93fd-05e7408f45ab",
+        "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+        "mapping_id": "d55b9bf4-6eb7-4871-b23e-4f007cb161a6",
+        "expected_revision": 4,
+        "changes": {
+          "report.section_6_1.discussion": "Synthetic demonstration draft. radius.database_counts: {'columns': ['0-1/8 mile', '1/8-1/4 mile'], 'rows': [{'database': 'UST', 'counts': {'0-1/8 mile': 0, '1/8-1/4 mile': 2}, 'location': {'page': 1, 'unit': 0, 'line': 2}, 'evidence': 'UST | 0 | 2'}, {'database': 'LUST', 'counts': {'0-1/8 mile': 1, '1/8-1/4 mile': 0}, 'location': {'page': 1, 'unit': 0, 'line': 3}, 'evidence': 'LUST | 1 | 0'}], 'missing_data': [], 'qa_flags': []}"
+        },
+        "targets": [
+          {
+            "slot_id": "report.section_6_1.discussion",
+            "destination_type": "content_slot",
+            "destination_id": "report.section_6_1.discussion"
+          }
+        ],
+        "input_fact_ids": [
+          "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+        ],
+        "creator": "template-demo-professional",
+        "decision_id": "d794aac9-bc07-41f9-90f3-da2e0e55b6f0",
+        "decision_digest": "cd42891f5a9f3f97165d67f0edf9ce200fde3a3b3e3296d1f2d9e232de8a29a2",
+        "actor": "template-demo-professional",
+        "reason": "Reviewed mapped synthetic workflow output",
+        "corrections": {},
+        "applied_revision": 5,
+        "decided_at": "2026-10-15T14:21:17.975538+00:00"
+      },
+      "created_at": "2026-10-15T14:21:17.726243+00:00"
+    }
+  ],
+  "content": {
+    "report": {
+      "id": "43bb25e0-9553-4dbc-98e0-c72a34b094aa",
+      "kind": "test_report",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "project-demo",
+      "report_id": "report-demo",
+      "key": "report-demo",
+      "version": 1,
+      "status": "active",
+      "data": {
+        "report_id": "report-demo",
+        "project_id": "project-demo",
+        "title": "SYNTHETIC Phase I ESA \u00b7 Section 6.1",
+        "report_type": "phase_i_esa",
+        "template_version": "v1",
+        "revision": 6,
+        "sections": {},
+        "accepted_results": {
+          "radius.extract_counts": "93932715-e037-4277-9fe8-14df63beca63",
+          "radius.generate_discussion": "fbe11724-ae87-4a65-93fd-05e7408f45ab"
+        },
+        "integration_demo": true,
+        "notes": "",
+        "report_template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+        "report_template_version": 1,
+        "report_metadata": {
+          "prepared_for": "Synthetic Example Client",
+          "site_address": "123 Synthetic Lane",
+          "project_number": "DEMO-61",
+          "prepared_by": "Synthetic Reviewer",
+          "report_date": "2026-10-15"
+        },
+        "content": {
+          "report.section_6_1.database_table": {
+            "value": {
+              "columns": [
+                "0-1/8 mile",
+                "1/8-1/4 mile"
+              ],
+              "rows": [
+                {
+                  "database": "UST",
+                  "counts": {
+                    "0-1/8 mile": 0,
+                    "1/8-1/4 mile": 2
+                  },
+                  "location": {
+                    "page": 1,
+                    "unit": 0,
+                    "line": 2
+                  },
+                  "evidence": "UST | 0 | 2"
+                },
+                {
+                  "database": "LUST",
+                  "counts": {
+                    "0-1/8 mile": 1,
+                    "1/8-1/4 mile": 0
+                  },
+                  "location": {
+                    "page": 1,
+                    "unit": 0,
+                    "line": 3
+                  },
+                  "evidence": "LUST | 1 | 0"
+                }
+              ],
+              "missing_data": [],
+              "qa_flags": []
+            },
+            "revision_id": "312dcacf-ed62-4b72-b2bf-682abca60082",
+            "input_fact_ids": [
+              "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+            ],
+            "origin": "workflow_accepted"
+          },
+          "report.section_6_1.discussion": {
+            "value": "Professional reviewed the supplied source evidence. Synthetic demonstration: UST reports 0 records in 0-1/8 mile, 2 records in 1/8-1/4 mile. LUST reports 1 records in 0-1/8 mile, 0 records in 1/8-1/4 mile. Counts are source-reported records and do not establish unique-property totals or environmental classifications. This is a professional edit of an explicitly mocked proposal.",
+            "revision_id": "bfc442c0-aed7-4bf3-9f45-50c76b723721",
+            "input_fact_ids": [
+              "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+            ],
+            "origin": "professional_edited"
+          }
+        }
+      },
+      "created_at": "2026-10-15T14:21:13.786794+00:00"
+    },
+    "template": {
+      "id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+      "kind": "report_template",
+      "organization_id": "template-demo-d925bdea7c",
+      "project_id": "",
+      "report_id": "",
+      "key": "phase-i-section61-9b1351cb",
+      "version": 1,
+      "status": "published",
+      "data": {
+        "schema_version": 1,
+        "report_type": "phase_i_esa",
+        "name": "Phase I ESA \u00b7 Section 6.1 demonstration",
+        "description": "Synthetic configuration; conclusions require separate professional analysis.",
+        "page": {
+          "size": "Letter",
+          "margin_top_mm": 22.0,
+          "margin_bottom_mm": 22.0,
+          "margin_left_mm": 22.0,
+          "margin_right_mm": 22.0
+        },
+        "styles": [
+          {
+            "style_id": "body",
+            "based_on": null,
+            "font_family": "Arial",
+            "font_size_pt": 11.0,
+            "font_weight": null,
+            "font_color": null,
+            "alignment": null,
+            "space_before_pt": null,
+            "space_after_pt": 8.0,
+            "line_spacing": null,
+            "indent_pt": null,
+            "keep_with_next": null
+          },
+          {
+            "style_id": "heading_1",
+            "based_on": "body",
+            "font_family": null,
+            "font_size_pt": 16.0,
+            "font_weight": "bold",
+            "font_color": "#174D45",
+            "alignment": null,
+            "space_before_pt": 14.0,
+            "space_after_pt": null,
+            "line_spacing": null,
+            "indent_pt": null,
+            "keep_with_next": true
+          },
+          {
+            "style_id": "title",
+            "based_on": "heading_1",
+            "font_family": null,
+            "font_size_pt": 24.0,
+            "font_weight": null,
+            "font_color": null,
+            "alignment": "center",
+            "space_before_pt": null,
+            "space_after_pt": null,
+            "line_spacing": null,
+            "indent_pt": null,
+            "keep_with_next": null
+          },
+          {
+            "style_id": "footer",
+            "based_on": "body",
+            "font_family": null,
+            "font_size_pt": 9.0,
+            "font_weight": null,
+            "font_color": null,
+            "alignment": null,
+            "space_before_pt": null,
+            "space_after_pt": null,
+            "line_spacing": null,
+            "indent_pt": null,
+            "keep_with_next": null
+          }
+        ],
+        "branding": {
+          "display_name": "Demonstration Environmental Consulting",
+          "primary_logo_id": "00200203-7d97-4f92-adfe-e090c403c17f",
+          "secondary_logo_id": null,
+          "header": "Phase I ESA \u00b7 Integration demonstration",
+          "footer": "Synthetic demonstration \u2014 professional review required",
+          "confidentiality": "",
+          "page_numbers": true,
+          "brand_color": "#1F2937",
+          "default_font": "Arial"
+        },
+        "sections": [
+          {
+            "section_id": "cover",
+            "parent_id": null,
+            "heading": "Phase I Environmental Site Assessment",
+            "display_number": "",
+            "numbering": "manual",
+            "enabled": true,
+            "optional": false,
+            "editable": true,
+            "include_in_toc": false,
+            "heading_level": 1,
+            "style_id": "title",
+            "page_break_before": false,
+            "elements": [
+              {
+                "element_id": "cover_logo",
+                "kind": "logo",
+                "text": "",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 55.0,
+                "height_mm": 28.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              },
+              {
+                "element_id": "cover_title",
+                "kind": "text",
+                "text": "{{ report_title }}",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "title",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              },
+              {
+                "element_id": "cover_client",
+                "kind": "text",
+                "text": "Prepared for: {{ prepared_for }}\nSite: {{ site_address }}\nProject: {{ project_number }}",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              }
+            ]
+          },
+          {
+            "section_id": "executive_summary",
+            "parent_id": null,
+            "heading": "Executive Summary",
+            "display_number": "",
+            "numbering": "manual",
+            "enabled": true,
+            "optional": false,
+            "editable": true,
+            "include_in_toc": true,
+            "heading_level": 1,
+            "style_id": "heading_1",
+            "page_break_before": true,
+            "elements": [
+              {
+                "element_id": "summary",
+                "kind": "text",
+                "text": "This demonstration report contains reviewed database counts and a factual discussion. It does not establish environmental classifications.",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              },
+              {
+                "element_id": "contents",
+                "kind": "toc",
+                "text": "",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              }
+            ]
+          },
+          {
+            "section_id": "6.1",
+            "parent_id": null,
+            "heading": "Regulatory Database Review",
+            "display_number": "6.1",
+            "numbering": "manual",
+            "enabled": true,
+            "optional": false,
+            "editable": true,
+            "include_in_toc": true,
+            "heading_level": 1,
+            "style_id": "heading_1",
+            "page_break_before": true,
+            "elements": [
+              {
+                "element_id": "database_intro",
+                "kind": "text",
+                "text": "The following counts retain the source database names and distance bands. Counts do not represent unique properties.",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              },
+              {
+                "element_id": "database_table",
+                "kind": "slot",
+                "text": "",
+                "slot_id": "report.section_6_1.database_table",
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              },
+              {
+                "element_id": "discussion",
+                "kind": "slot",
+                "text": "",
+                "slot_id": "report.section_6_1.discussion",
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              }
+            ]
+          },
+          {
+            "section_id": "9",
+            "parent_id": null,
+            "heading": "Conclusions",
+            "display_number": "9.0",
+            "numbering": "manual",
+            "enabled": true,
+            "optional": false,
+            "editable": true,
+            "include_in_toc": true,
+            "heading_level": 1,
+            "style_id": "heading_1",
+            "page_break_before": false,
+            "elements": [
+              {
+                "element_id": "conclusions_notice",
+                "kind": "text",
+                "text": "Conclusions and environmental classifications require independent professional assessment and are outside this counts-only demonstration.",
+                "slot_id": null,
+                "asset_id": null,
+                "component_id": null,
+                "style_id": "body",
+                "overrides": null,
+                "heading_level": 1,
+                "width_mm": 45.0,
+                "height_mm": 25.0,
+                "alt_text": "",
+                "page_break_before": false,
+                "condition": null
+              }
+            ]
+          }
+        ],
+        "slots": [
+          {
+            "slot_id": "report.section_6_1.database_table",
+            "section_id": "6.1",
+            "label": "Regulatory Database Counts",
+            "value_type": "table",
+            "value_schema": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "rows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "database": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "counts": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        }
+                      },
+                      "location": {
+                        "type": "object"
+                      },
+                      "evidence": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "database",
+                      "counts",
+                      "location",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "missing_data": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "qa_flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "columns",
+                "rows",
+                "missing_data",
+                "qa_flags"
+              ],
+              "additionalProperties": false
+            },
+            "required": true,
+            "editable": true,
+            "review_required": true
+          },
+          {
+            "slot_id": "report.section_6_1.discussion",
+            "section_id": "6.1",
+            "label": "Factual Discussion",
+            "value_type": "text",
+            "value_schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "editable": true,
+            "review_required": true
+          }
+        ],
+        "fields": [
+          {
+            "field_id": "section_6_1.database_counts",
+            "section_id": "6.1",
+            "label": "Regulatory Database Counts",
+            "description": "",
+            "content_slot": "report.section_6_1.database_table",
+            "editable": true,
+            "review_required": true,
+            "display_order": 1,
+            "default_value": null
+          }
+        ],
+        "draft_revision": 2,
+        "creator": "template-demo-platform_admin",
+        "updated_by": "template-demo-platform_admin",
+        "published_by": "template-demo-platform_admin",
+        "published_at": "2026-10-15T14:21:14.023721+00:00"
+      },
+      "created_at": "2026-10-15T14:21:13.945804+00:00"
+    },
+    "content": {
+      "report.section_6_1.database_table": {
+        "value": {
+          "columns": [
+            "0-1/8 mile",
+            "1/8-1/4 mile"
+          ],
+          "rows": [
+            {
+              "database": "UST",
+              "counts": {
+                "0-1/8 mile": 0,
+                "1/8-1/4 mile": 2
+              },
+              "location": {
+                "page": 1,
+                "unit": 0,
+                "line": 2
+              },
+              "evidence": "UST | 0 | 2"
+            },
+            {
+              "database": "LUST",
+              "counts": {
+                "0-1/8 mile": 1,
+                "1/8-1/4 mile": 0
+              },
+              "location": {
+                "page": 1,
+                "unit": 0,
+                "line": 3
+              },
+              "evidence": "LUST | 1 | 0"
+            }
+          ],
+          "missing_data": [],
+          "qa_flags": []
+        },
+        "revision_id": "312dcacf-ed62-4b72-b2bf-682abca60082",
+        "input_fact_ids": [
+          "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+        ],
+        "origin": "workflow_accepted"
+      },
+      "report.section_6_1.discussion": {
+        "value": "Professional reviewed the supplied source evidence. Synthetic demonstration: UST reports 0 records in 0-1/8 mile, 2 records in 1/8-1/4 mile. LUST reports 1 records in 0-1/8 mile, 0 records in 1/8-1/4 mile. Counts are source-reported records and do not establish unique-property totals or environmental classifications. This is a professional edit of an explicitly mocked proposal.",
+        "revision_id": "bfc442c0-aed7-4bf3-9f45-50c76b723721",
+        "input_fact_ids": [
+          "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+        ],
+        "origin": "professional_edited"
+      }
+    },
+    "fields": {
+      "section_6_1.database_counts": {
+        "value": {
+          "columns": [
+            "0-1/8 mile",
+            "1/8-1/4 mile"
+          ],
+          "rows": [
+            {
+              "database": "UST",
+              "counts": {
+                "0-1/8 mile": 0,
+                "1/8-1/4 mile": 2
+              },
+              "location": {
+                "page": 1,
+                "unit": 0,
+                "line": 2
+              },
+              "evidence": "UST | 0 | 2"
+            },
+            {
+              "database": "LUST",
+              "counts": {
+                "0-1/8 mile": 1,
+                "1/8-1/4 mile": 0
+              },
+              "location": {
+                "page": 1,
+                "unit": 0,
+                "line": 3
+              },
+              "evidence": "LUST | 1 | 0"
+            }
+          ],
+          "missing_data": [],
+          "qa_flags": []
+        },
+        "revision_id": "312dcacf-ed62-4b72-b2bf-682abca60082",
+        "input_fact_ids": [
+          "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+        ],
+        "origin": "workflow_accepted"
+      }
+    },
+    "history": [
+      {
+        "id": "312dcacf-ed62-4b72-b2bf-682abca60082",
+        "kind": "report_content_revision",
+        "organization_id": "template-demo-d925bdea7c",
+        "project_id": "project-demo",
+        "report_id": "report-demo",
+        "key": "report.section_6_1.database_table",
+        "version": 4,
+        "status": "accepted",
+        "data": {
+          "slot_id": "report.section_6_1.database_table",
+          "value": {
+            "columns": [
+              "0-1/8 mile",
+              "1/8-1/4 mile"
+            ],
+            "rows": [
+              {
+                "database": "UST",
+                "counts": {
+                  "0-1/8 mile": 0,
+                  "1/8-1/4 mile": 2
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 2
+                },
+                "evidence": "UST | 0 | 2"
+              },
+              {
+                "database": "LUST",
+                "counts": {
+                  "0-1/8 mile": 1,
+                  "1/8-1/4 mile": 0
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 3
+                },
+                "evidence": "LUST | 1 | 0"
+              }
+            ],
+            "missing_data": [],
+            "qa_flags": []
+          },
+          "original_generated_value": {
+            "columns": [
+              "0-1/8 mile",
+              "1/8-1/4 mile"
+            ],
+            "rows": [
+              {
+                "database": "UST",
+                "counts": {
+                  "0-1/8 mile": 0,
+                  "1/8-1/4 mile": 2
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 2
+                },
+                "evidence": "UST | 0 | 2"
+              },
+              {
+                "database": "LUST",
+                "counts": {
+                  "0-1/8 mile": 1,
+                  "1/8-1/4 mile": 0
+                },
+                "location": {
+                  "page": 1,
+                  "unit": 0,
+                  "line": 3
+                },
+                "evidence": "LUST | 1 | 0"
+              }
+            ],
+            "missing_data": [],
+            "qa_flags": []
+          },
+          "previous_revision_id": null,
+          "proposal_id": "5202c460-d773-478d-9ab3-54251e565c57",
+          "result_id": "93932715-e037-4277-9fe8-14df63beca63",
+          "input_fact_ids": [
+            "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+          ],
+          "actor": "template-demo-professional",
+          "reason": "Reviewed mapped synthetic workflow output",
+          "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+          "origin": "workflow_accepted"
+        },
+        "created_at": "2026-10-15T14:21:16.599477+00:00"
+      },
+      {
+        "id": "785f8e32-d2ce-43a9-a08b-69fba9f231ce",
+        "kind": "report_content_revision",
+        "organization_id": "template-demo-d925bdea7c",
+        "project_id": "project-demo",
+        "report_id": "report-demo",
+        "key": "report.section_6_1.discussion",
+        "version": 5,
+        "status": "accepted",
+        "data": {
+          "slot_id": "report.section_6_1.discussion",
+          "value": "Synthetic demonstration draft. radius.database_counts: {'columns': ['0-1/8 mile', '1/8-1/4 mile'], 'rows': [{'database': 'UST', 'counts': {'0-1/8 mile': 0, '1/8-1/4 mile': 2}, 'location': {'page': 1, 'unit': 0, 'line': 2}, 'evidence': 'UST | 0 | 2'}, {'database': 'LUST', 'counts': {'0-1/8 mile': 1, '1/8-1/4 mile': 0}, 'location': {'page': 1, 'unit': 0, 'line': 3}, 'evidence': 'LUST | 1 | 0'}], 'missing_data': [], 'qa_flags': []}",
+          "original_generated_value": "Synthetic demonstration draft. radius.database_counts: {'columns': ['0-1/8 mile', '1/8-1/4 mile'], 'rows': [{'database': 'UST', 'counts': {'0-1/8 mile': 0, '1/8-1/4 mile': 2}, 'location': {'page': 1, 'unit': 0, 'line': 2}, 'evidence': 'UST | 0 | 2'}, {'database': 'LUST', 'counts': {'0-1/8 mile': 1, '1/8-1/4 mile': 0}, 'location': {'page': 1, 'unit': 0, 'line': 3}, 'evidence': 'LUST | 1 | 0'}], 'missing_data': [], 'qa_flags': []}",
+          "previous_revision_id": null,
+          "proposal_id": "7a3dfd44-c774-4c80-a75c-74bf3e860054",
+          "result_id": "fbe11724-ae87-4a65-93fd-05e7408f45ab",
+          "input_fact_ids": [
+            "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+          ],
+          "actor": "template-demo-professional",
+          "reason": "Reviewed mapped synthetic workflow output",
+          "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+          "origin": "workflow_accepted"
+        },
+        "created_at": "2026-10-15T14:21:17.970482+00:00"
+      },
+      {
+        "id": "bfc442c0-aed7-4bf3-9f45-50c76b723721",
+        "kind": "report_content_revision",
+        "organization_id": "template-demo-d925bdea7c",
+        "project_id": "project-demo",
+        "report_id": "report-demo",
+        "key": "report.section_6_1.discussion",
+        "version": 6,
+        "status": "accepted",
+        "data": {
+          "slot_id": "report.section_6_1.discussion",
+          "value": "Professional reviewed the supplied source evidence. Synthetic demonstration: UST reports 0 records in 0-1/8 mile, 2 records in 1/8-1/4 mile. LUST reports 1 records in 0-1/8 mile, 0 records in 1/8-1/4 mile. Counts are source-reported records and do not establish unique-property totals or environmental classifications. This is a professional edit of an explicitly mocked proposal.",
+          "original_generated_value": null,
+          "previous_revision_id": "785f8e32-d2ce-43a9-a08b-69fba9f231ce",
+          "proposal_id": null,
+          "result_id": null,
+          "input_fact_ids": [
+            "61b6ac14-c9e7-42dd-8609-5eb829a1831d"
+          ],
+          "actor": "template-demo-professional",
+          "reason": "Professional editorial revision",
+          "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+          "origin": "professional_edited"
+        },
+        "created_at": "2026-10-15T14:21:18.025977+00:00"
+      }
+    ]
+  },
+  "export": {
+    "id": "5d201806-1e92-4776-8ec2-3b219e2c3550",
+    "kind": "report_export",
+    "organization_id": "template-demo-d925bdea7c",
+    "project_id": "project-demo",
+    "report_id": "report-demo",
+    "key": "03eb8d8d-aa5d-4bf2-a6fd-4a79d127090c:save",
+    "version": 1,
+    "status": "completed",
+    "data": {
+      "execution_id": "03eb8d8d-aa5d-4bf2-a6fd-4a79d127090c",
+      "composition_id": "6e5c9de1-3074-4ebe-87d1-24d5d8ddcf27",
+      "template_id": "2dd0f2d0-d4f2-488c-9684-aab6a474e474",
+      "template_version": 1,
+      "report_revision": 6,
+      "branding_assets": {
+        "00200203-7d97-4f92-adfe-e090c403c17f": {
+          "storage_key": "template-demo-d925bdea7c/branding/2e483fee-0fe8-4417-b8be-392e7ca20f04.png",
+          "version": 1,
+          "format": "png"
+        }
+      },
+      "generated_at": "2026-10-15T14:21:19.720193+00:00",
+      "renderer_version": "composition-docx-pymupdf-1.0.0",
+      "artifacts": {
+        "docx": "template-demo-d925bdea7c/exports/03eb8d8d-aa5d-4bf2-a6fd-4a79d127090c.docx",
+        "pdf": "template-demo-d925bdea7c/exports/03eb8d8d-aa5d-4bf2-a6fd-4a79d127090c.pdf"
+      },
+      "preview": false,
+      "warnings": []
+    },
+    "created_at": "2026-10-15T14:21:19.721358+00:00"
+  },
+  "verification": {
+    "synthetic": true,
+    "provider": "mock",
+    "real_temporal": true,
+    "real_docx_pdf": true,
+    "discussion_reused_extraction": true,
+    "live_fliptype_integration": false
+  }
+}

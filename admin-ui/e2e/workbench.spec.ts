@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+test.describe.configure({ mode: "serial" });
 
 async function login(page: Page, token: string) {
   await page.goto("/");
@@ -159,14 +160,12 @@ test("administrator configures two real actions; professional reviews and accept
     "Review decision committed",
   );
   await nav(professional, "Professional Workbench");
-  const counts = professional
-    .locator("article.proposal")
-    .filter({
-      has: professional.getByRole("heading", {
-        name: "radius.extract_counts",
-        exact: true,
-      }),
-    });
+  const counts = professional.locator("article.proposal").filter({
+    has: professional.getByRole("heading", {
+      name: "radius.extract_counts",
+      exact: true,
+    }),
+  });
   await expect(counts).toBeVisible();
   await counts
     .getByRole("button", { name: "Accept into test report", exact: true })
@@ -198,14 +197,12 @@ test("administrator configures two real actions; professional reviews and accept
       .getByText("completed", { exact: true }),
   ).toBeVisible();
   await nav(professional, "Professional Workbench");
-  const discussion = professional
-    .locator("article.proposal")
-    .filter({
-      has: professional.getByRole("heading", {
-        name: "radius.generate_discussion",
-        exact: true,
-      }),
-    });
+  const discussion = professional.locator("article.proposal").filter({
+    has: professional.getByRole("heading", {
+      name: "radius.generate_discussion",
+      exact: true,
+    }),
+  });
   await expect(discussion).toContainText("Synthetic demonstration draft");
   // Simulate a concurrent host edit after generation. Applying must not overwrite it.
   await professional
@@ -354,6 +351,284 @@ test("administrator configures two real actions; professional reviews and accept
     "style",
     saved!,
   );
+  await admin.close();
+  await professional.close();
+});
+
+async function api(page: Page, path: string, method = "GET", body?: unknown) {
+  return page.evaluate(
+    async ({ path, method, body }) => {
+      const token = sessionStorage.getItem("fliptype-token");
+      const r = await fetch("/api/v1" + path, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+          "Idempotency-Key": crypto.randomUUID(),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if (!r.ok) throw Error("Backend " + r.status + " " + (await r.text()));
+      return r.json();
+    },
+    { path, method, body },
+  );
+}
+async function mappedAction(page: Page, action: string) {
+  const content = await api(page, "/reports/report-demo/content");
+  const documents = await api(page, "/documents");
+  const doc = documents.find(
+    (d: any) => d.data.classification === "radius_report",
+  );
+  const e = await api(
+    page,
+    "/reports/report-demo/sections/6.1/actions/" + action + "/execute",
+    "POST",
+    {
+      project_id: "project-demo",
+      report_id: "report-demo",
+      expected_report_revision: content.report.data.revision,
+      inputs: action === "radius.extract_counts" ? { document_id: doc.id } : {},
+    },
+  );
+  await expect
+    .poll(
+      async () => {
+        const current = await api(page, "/executions/" + e.id);
+        if (current.status === "waiting_review") {
+          const reviews = await api(page, "/reviews");
+          const review = reviews.find((r: any) => r.data.execution_id === e.id);
+          if (review?.status === "pending")
+            await api(page, "/reviews/" + review.id + "/decision", "POST", {
+              decision: "approved",
+              comment: "Verified synthetic source",
+              decision_id: crypto.randomUUID(),
+              expected_revision: review.data.revision,
+            });
+        }
+        if (current.status === "failed") throw Error("Temporal action failed");
+        return current.status;
+      },
+      { timeout: 60000, intervals: [250, 500] },
+    )
+    .toBe("completed");
+  return e;
+}
+test("visual template and mapping configuration renders accepted professional content into actual DOCX/PDF", async ({
+  browser,
+}) => {
+  test.skip(
+    !process.env.ADMIN_TOKEN || !process.env.PROFESSIONAL_TOKEN,
+    "Requires role-separated identities and the preceding workbench scenario",
+  );
+  const admin = await browser.newPage({
+    viewport: { width: 1600, height: 1100 },
+  });
+  await login(admin, process.env.ADMIN_TOKEN!);
+  await nav(admin, "Report Templates");
+  await admin
+    .getByRole("button", {
+      name: "Create Section 6.1 sample template",
+      exact: true,
+    })
+    .click();
+  await expect(
+    admin.getByRole("heading", { name: "Report structure", exact: true }),
+  ).toBeVisible();
+  await admin
+    .locator(".rt-tree")
+    .getByRole("button", {
+      name: "6.1 Regulatory Database Review",
+      exact: true,
+    })
+    .click();
+  await admin
+    .getByLabel("Displayed section number", { exact: true })
+    .fill("6.3");
+  await admin
+    .getByRole("button", { name: "Save template draft", exact: true })
+    .click();
+  await expect(admin.getByRole("status")).toContainText("Template draft saved");
+  await admin
+    .getByRole("button", { name: "Styles & Branding", exact: true })
+    .click();
+  await admin.getByLabel("Style", { exact: true }).selectOption("heading_1");
+  await admin.getByLabel("Font size (pt)", { exact: true }).fill("18");
+  await admin
+    .getByLabel("footer", { exact: true })
+    .fill("Synthetic browser verified footer");
+  await admin
+    .getByLabel("Upload logo (PNG/JPEG only)", { exact: true })
+    .setInputFiles("../examples/synthetic_logo.png");
+  await expect(admin.getByRole("status")).toContainText("Validated logo saved");
+  await admin
+    .getByRole("button", { name: "Publish template version", exact: true })
+    .click();
+  await expect(admin.getByRole("status")).toContainText(
+    "Immutable template version published",
+  );
+  await admin.getByRole("button", { name: "Templates", exact: true }).click();
+  await admin
+    .getByRole("button", { name: "Pin to selected report", exact: true })
+    .click();
+  await expect(admin.getByRole("status")).toContainText("Test report pinned");
+  await admin
+    .getByRole("button", { name: "Workflow Output Mappings", exact: true })
+    .click();
+  await admin
+    .getByRole("button", { name: "Connect output to destination", exact: true })
+    .click();
+  await admin
+    .getByLabel("Destination type", { exact: true })
+    .selectOption("content_slot");
+  await admin
+    .getByLabel("Destination target", { exact: true })
+    .selectOption({ label: "Regulatory Database Counts" });
+  await admin
+    .getByRole("button", { name: "Connect output to destination", exact: true })
+    .click();
+  await admin
+    .getByRole("button", {
+      name: "Validate & publish mapping version",
+      exact: true,
+    })
+    .click();
+  await expect(admin.getByRole("status")).toContainText(
+    "Compatible output mapping published",
+  );
+  await admin
+    .getByRole("button", {
+      name: "Activate mapping on button binding",
+      exact: true,
+    })
+    .click();
+  await expect(admin.getByRole("status")).toContainText(
+    "New binding revision activated",
+  );
+  await admin
+    .getByLabel("Mapping action", { exact: true })
+    .selectOption("radius.generate_discussion");
+  await admin
+    .getByLabel("Destination target", { exact: true })
+    .selectOption({ label: "Factual Discussion" });
+  await admin
+    .getByRole("button", { name: "Connect output to destination", exact: true })
+    .click();
+  await admin
+    .getByRole("button", {
+      name: "Validate & publish mapping version",
+      exact: true,
+    })
+    .click();
+  await expect(
+    admin
+      .locator(".rt-field")
+      .filter({ hasText: "radius.generate_discussion" }),
+  ).toHaveCount(1);
+  await admin
+    .locator(".rt-field")
+    .filter({ hasText: "radius.generate_discussion" })
+    .getByRole("button", { name: "Activate mapping on button binding" })
+    .click();
+  await expect(admin.getByRole("status")).toContainText(
+    "New binding revision activated",
+  );
+  const professional = await browser.newPage({
+    viewport: { width: 1550, height: 1100 },
+  });
+  professional.on("pageerror", (e) =>
+    console.log("Report UI runtime error:", e.message),
+  );
+  console.log("Template browser: bindings activated");
+  await login(professional, process.env.PROFESSIONAL_TOKEN!);
+  await nav(professional, "Report Templates");
+  for (const [label, value] of [
+    ["prepared for", "Synthetic Client"],
+    ["site address", "123 Synthetic Lane"],
+    ["project number", "BROWSER-61"],
+  ])
+    await professional.getByLabel(label, { exact: true }).fill(value);
+  await professional
+    .getByRole("button", { name: "Save report metadata", exact: true })
+    .click();
+  await expect(professional.getByRole("status")).toContainText(
+    "Report metadata saved",
+  );
+  await mappedAction(professional, "radius.extract_counts");
+  await nav(professional, "Professional Workbench");
+  await nav(professional, "Report Templates");
+  await professional
+    .getByRole("button", { name: "Accept mapped proposal", exact: true })
+    .click();
+  await expect(professional.getByRole("status")).toContainText(
+    "Mapped proposal accepted",
+  );
+  await mappedAction(professional, "radius.generate_discussion");
+  await nav(professional, "Professional Workbench");
+  await nav(professional, "Report Templates");
+  await professional
+    .getByRole("button", { name: "Accept mapped proposal", exact: true })
+    .click();
+  await expect(professional.getByRole("status")).toContainText(
+    "Mapped proposal accepted",
+  );
+  await expect(
+    professional.getByRole("button", {
+      name: "Accept mapped proposal",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  console.log("Template browser: mapped proposals accepted");
+  await professional.screenshot({
+    path: "/tmp/fliptype-before-report-edit.png",
+    fullPage: true,
+  });
+  await professional
+    .getByLabel("Content value", { exact: true })
+    .fill(
+      "Professional edited browser discussion. Counts were reviewed against the synthetic source.",
+    );
+  await professional
+    .getByRole("button", {
+      name: "Save professional content edits",
+      exact: true,
+    })
+    .click();
+  await expect(professional.getByRole("status")).toContainText(
+    "Professional edits saved",
+  );
+  console.log("Template browser: professional edits saved");
+  await professional
+    .getByRole("button", { name: "Generate DOCX and PDF", exact: true })
+    .click();
+  await expect(
+    professional.getByRole("button", { name: "Download DOCX", exact: true }),
+  ).toBeVisible({ timeout: 60000 });
+  await expect(
+    professional.getByRole("button", { name: "Download PDF", exact: true }),
+  ).toBeVisible();
+  console.log("Template browser: export completed");
+  const content = await api(professional, "/reports/report-demo/content");
+  expect(
+    content.template.data.sections.find((s: any) => s.section_id === "6.1")
+      .display_number,
+  ).toBe("6.3");
+  expect(content.fields["section_6_1.database_counts"].revision_id).toBe(
+    content.content["report.section_6_1.database_table"].revision_id,
+  );
+  const download = professional.waitForEvent("download");
+  await professional
+    .getByRole("button", { name: "Download PDF", exact: true })
+    .click();
+  await (await download).saveAs("/tmp/fliptype-browser-rendered.pdf");
+  await admin.screenshot({
+    path: "/tmp/fliptype-output-mappings.png",
+    fullPage: true,
+  });
+  await professional.screenshot({
+    path: "/tmp/fliptype-report-acceptance.png",
+    fullPage: true,
+  });
   await admin.close();
   await professional.close();
 });

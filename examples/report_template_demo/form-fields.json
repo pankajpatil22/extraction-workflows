@@ -1,0 +1,13 @@
+[
+  {
+    "field_id": "section_6_1.database_counts",
+    "section_id": "6.1",
+    "label": "Regulatory Database Counts",
+    "description": "",
+    "content_slot": "report.section_6_1.database_table",
+    "editable": true,
+    "review_required": true,
+    "display_order": 1,
+    "default_value": null
+  }
+]

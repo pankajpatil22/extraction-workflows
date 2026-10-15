@@ -92,7 +92,7 @@ class TestReport(Strict):
     report_id: str = Field(min_length=1, max_length=100)
     project_id: str = Field(min_length=1, max_length=100)
     title: str = Field(min_length=1, max_length=150)
-    report_type: Literal["phase_i_esa"] = "phase_i_esa"
+    report_type: str = Field(default="phase_i_esa",pattern=r"^[a-z][a-z0-9_.-]{0,63}$")
     template_version: str = "v1"
 
 
@@ -207,6 +207,10 @@ def catalog(u: Identity = Depends(identity)):
         "schedule",
         "result",
         "acceptance",
+        "report_template",
+        "output_mapping",
+        "report_proposal",
+        "report_export",
     ]
     with Session() as s:
         output = {}
@@ -323,6 +327,11 @@ def activate(s, body, u):
         for x in body.prerequisites
     ):
         raise ValueError("Discussion requires approved radius.database_counts evidence")
+    if body.output_mapping_id:
+        from .report_templates.service import fetch as template_fetch
+        mapping = template_fetch(s, body.output_mapping_id, u, "output_mapping")
+        if mapping.status!="published" or mapping.data["workflow_id"]!=w.id or mapping.data["action_id"]!=body.action_id or mapping.data.get("application_key","fliptype")!=body.application_key or (org==GLOBAL_ORG and mapping.org!=GLOBAL_ORG):
+            raise ValueError("Output mapping does not match action/workflow")
     identity_key = digest(
         [
             body.application_key,
@@ -560,6 +569,9 @@ def execution_evidence(id: str, u: Identity = Depends(identity)):
 def accept(id: str, body: Acceptance, u: Identity = Depends(identity)):
     with Session.begin() as s:
         proposed = fetch(s, id, u, "result", lock=True)
+        execution = fetch(s,proposed.data["execution_id"],u,"execution")
+        if execution.data.get("output_mapping_id"):
+            raise HTTPException(409, "Use the mapped proposal review; legacy acceptance cannot bypass destination policies")
         r = report(s, proposed.report, u, lock=True)
         old = s.scalar(
             select(Record).where(

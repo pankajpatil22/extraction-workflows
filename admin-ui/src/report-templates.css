@@ -1,0 +1,155 @@
+.rt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.rt-tabs .selected,
+.rt-tree .selected {
+  background: #164c43;
+  color: white;
+}
+.rt-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.rt-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+.rt-list article,
+.rt-field {
+  border: 1px solid #d5e0dc;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 14px 0;
+}
+.rt-field small {
+  display: block;
+  margin: 10px 0;
+}
+.rt-list button,
+.rt-field button {
+  margin: 6px 6px 0 0;
+}
+.rt-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rt-toolbar label {
+  min-width: 260px;
+}
+.rt-designer {
+  display: grid;
+  grid-template-columns: 220px minmax(350px, 1fr) 280px;
+  align-items: start;
+  gap: 16px;
+}
+.rt-tree {
+  position: sticky;
+  top: 10px;
+}
+.rt-tree button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.rt-canvas {
+  overflow: auto;
+  padding: 20px;
+  background: #dfe5e2;
+  min-height: 900px;
+  border-radius: 8px;
+}
+.rt-paper {
+  background: white;
+  color: #222;
+  min-height: 850px;
+  box-shadow: 0 4px 14px #182b2120;
+  box-sizing: border-box;
+}
+.rt-paper h2 {
+  cursor: pointer;
+}
+.rt-paper footer {
+  margin-top: 70px;
+  font-size: 9pt;
+  border-top: 1px solid #ddd;
+}
+.rt-pagebreak {
+  border-top: 2px dashed #c9d4d0;
+  margin-top: 28px;
+  padding-top: 25px;
+}
+.rt-block {
+  cursor: pointer;
+  padding: 8px;
+  border: 1px solid transparent;
+  min-height: 28px;
+}
+.rt-block:hover,
+.rt-block.selected {
+  border: 1px solid #308a70;
+  background: #f1f8f5;
+}
+.rt-slot {
+  border: 1px dashed #839d92;
+  background: #f0f6f3;
+  padding: 14px;
+  color: #48695b;
+  font-size: 10pt;
+}
+.rt-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rt-properties {
+  position: sticky;
+  top: 10px;
+  max-height: 90vh;
+  overflow: auto;
+}
+.rt-properties code {
+  display: block;
+  font-size: 11px;
+}
+.rt-check {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0;
+}
+.rt-check input {
+  width: auto;
+}
+.rt-pdf {
+  width: 100%;
+  height: 850px;
+  border: 1px solid #c6d1cc;
+  margin-top: 20px;
+}
+.rt-module button {
+  margin-right: 5px;
+}
+.rt-module textarea {
+  width: 100%;
+}
+@media (max-width: 1250px) {
+  .rt-designer {
+    grid-template-columns: 180px 1fr;
+  }
+  .rt-properties {
+    grid-column: 1/-1;
+    position: static;
+    max-height: none;
+  }
+  .rt-columns {
+    grid-template-columns: 1fr;
+  }
+}

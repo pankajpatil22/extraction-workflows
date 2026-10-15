@@ -115,6 +115,7 @@ class Binding(Strict):
     input_mappings: dict[str,str] = {}
     prerequisites: list[dict] = []
     review_required: bool = True
+    output_mapping_id: str | None = None
 
 class Register(Strict):
     project_id: str
@@ -495,7 +496,7 @@ def binding(body: Binding, u: Identity = Depends(identity)) -> RecordResponse:
         if latest_metadata(s,'action',u.org,body.application_key+':'+body.action_id):
             from .studio import activate
             return serialize(activate(s,body,u))
-        if body.configuration_scope!='organization' or body.source_rule_id:raise ValueError('Register the action before configuring scoped bindings')
+        if body.configuration_scope!='organization' or body.source_rule_id or body.output_mapping_id:raise ValueError('Register the action before configuring scoped bindings')
         w = fetch(s, body.workflow_id, u, "workflow")
         if w.status != "published":
             raise ValueError("Binding requires a published version")
@@ -599,3 +600,6 @@ def update_prompt(id:str,body:Asset,u:Identity=Depends(identity)):
         p.data=validate_asset('prompt',body.data)
         audit(s,u,'update_prompt_draft',p)
         return serialize(p)
+
+from .report_templates.api import router as report_template_router
+app.include_router(report_template_router)

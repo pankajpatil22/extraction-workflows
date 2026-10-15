@@ -55,6 +55,9 @@ def run_operation(s, e, node, args):
     t, cfg = node["type"], node["config"]
     kw = dict(org=e.org, project=e.project, report=e.report)
     key = e.id + ":" + node["id"]
+    if t.startswith("report."):
+        from .report_templates.activities import run
+        return run(s,e,node,args)
     if t in {"document.resolve_source","document.ensure_extraction","document.prepare_pages","facts.extract_table","output.save_facts"}:
         from .intelligence import run
         return run(s,e,node,args)

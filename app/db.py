@@ -43,7 +43,7 @@ def put(s, *, kind, org, project="", report="", key, data, status="completed", v
     r = Record(kind=kind, org=org, project=project, report=report, key=key, version=version, data=data, status=status)
     s.add(r)
     s.flush()
-    relations = {k: [data[k]] for k in ["document_id", "extraction_id", "prompt_id", "workflow_id", "execution_id", "resolution_id", "selected_fact_id"] if data.get(k)}
+    relations = {k: [data[k]] for k in ["document_id", "extraction_id", "prompt_id", "workflow_id", "execution_id", "resolution_id", "selected_fact_id", "template_id", "report_template_id", "mapping_id", "output_mapping_id", "component_id", "result_id", "proposal_id", "previous_revision_id", "composition_id"] if data.get(k)}
     relations.update({k: data[k] for k in ["fact_ids", "input_fact_ids", "supersedes"] if data.get(k)})
     for relation, targets in relations.items():
         for target in set(targets):
@@ -63,6 +63,7 @@ class RecordLink(Base):
     source_id: Mapped[str] = mapped_column(ForeignKey('records.id', ondelete='CASCADE'), primary_key=True)
     target_id: Mapped[str] = mapped_column(ForeignKey('records.id', ondelete='RESTRICT'), primary_key=True)
     relation: Mapped[str] = mapped_column(String(40), primary_key=True)
+    __table_args__ = (Index("ix_record_links_target_relation", "target_id", "relation"),)
 
 class FactAssignment(Base):
     __tablename__ = 'fact_label_assignments'

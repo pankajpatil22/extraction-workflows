@@ -36,8 +36,12 @@ import { Designer } from "./designer";
 import { DocumentWorkspace } from "./workspace";
 import { CountsTable } from "./evidence";
 import "./styles.css";
+const ReportTemplates = React.lazy(() =>
+  import("./report-templates").then((m) => ({ default: m.ReportTemplates })),
+);
 const nav = [
   ["configure", "Configure Button Workflow", MousePointerClick],
+  ["report-templates", "Report Templates", FileText],
   ["workflows", "Workflows", Workflow],
   ["bindings", "Button Bindings", Layers],
   ["sources", "Source Rules", FileText],
@@ -304,6 +308,13 @@ function App() {
             report={report}
             effectiveActions={actions}
             onBootstrap={bootstrap}
+            onOutputMapping={() => {
+              sessionStorage.setItem(
+                "report-template-tab",
+                "Workflow Output Mappings",
+              );
+              navigate("report-templates");
+            }}
           />
         )}
         {tab === "workflows" && (
@@ -361,6 +372,19 @@ function App() {
           ) : (
             <Empty text="Select a saved workflow to open its designer." />
           ))}
+        {tab === "report-templates" && (
+          <React.Suspense
+            fallback={<div className="panel">Loading report templates…</div>}
+          >
+            <ReportTemplates
+              admin={canEdit(session.role)}
+              catalog={catalog}
+              report={report}
+              refresh={refresh}
+              notify={notify}
+            />
+          </React.Suspense>
+        )}
         {tab === "sources" && (
           <SourceRules
             catalog={catalog}
@@ -682,12 +706,16 @@ function Configure({
   report,
   effectiveActions,
   onBootstrap,
+  onOutputMapping,
 }: any) {
   const [actionId, setActionId] = useState(
     sessionStorage.getItem("selected-action") || "radius.extract_counts",
   );
   const [workflowId, setWorkflowId] = useState("");
   const [ruleId, setRuleId] = useState("");
+  const [outputMapping, setOutputMapping] = useState<string | undefined>(
+    undefined,
+  );
   const [scope, setScope] = useState("organization");
   const [template, setTemplate] = useState("v1");
   const [search, setSearch] = useState("");
@@ -1057,6 +1085,28 @@ function Configure({
           <section className="panel activation">
             <span className="eyebrow">ACTIVATION</span>
             <h2>Publish is separate from activating a button</h2>
+            <button onClick={onOutputMapping}>Output Mapping</button>
+            <label>
+              Published output mapping
+              <select
+                aria-label="Published output mapping"
+                value={outputMapping ?? binding?.data.output_mapping_id ?? ""}
+                onChange={(e) => setOutputMapping(e.target.value)}
+              >
+                <option value="">Legacy host result handler</option>
+                {(catalog.output_mapping || [])
+                  .filter(
+                    (m: RecordItem) =>
+                      m.data.workflow_id === workflow?.id &&
+                      m.data.action_id === action?.data.action_id,
+                  )
+                  .map((m: RecordItem) => (
+                    <option key={m.id} value={m.id}>
+                      {m.key} · v{m.version} · {m.data.mode}
+                    </option>
+                  ))}
+              </select>
+            </label>
             <p>
               Current {scope === "global" ? "global" : "organization"} binding:{" "}
               {binding
@@ -1108,6 +1158,8 @@ function Configure({
                         : {},
                     prerequisites: JSON.parse(prerequisites),
                     review_required: true,
+                    output_mapping_id:
+                      outputMapping ?? binding?.data.output_mapping_id ?? null,
                     enabled: true,
                   });
                   await onRefresh();

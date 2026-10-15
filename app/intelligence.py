@@ -175,6 +175,9 @@ def decorate_result(s, e, r):
         "evidence_snapshot_id": e.data.get("evidence_snapshot_id"),
     }
 
+    from .report_templates.service import propose
+    propose(s,r,e)
+
 
 def run(s, e, node, args):
     from .activities import scoped, run_operation

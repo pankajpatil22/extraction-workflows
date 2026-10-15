@@ -179,3 +179,7 @@ This is a working initial backend, not a production deployment certification. Be
 - Add advanced graph structures only with an executable deterministic interpreter and tests. No visual editor, conditional/parallel graphs, automatic missing-data branching, or report-content write-back is included.
 
 Migration 002 adds provenance FKs and label-resolution indexes. Apply migrations through Alembic; do not use automatic create_all in application startup. Unit tests create isolated SQLite tables; the demonstrated deployment uses PostgreSQL. Operational database/Temporal snapshots and live processes are separate; restart services in new cloud tasks rather than assuming process survival.
+
+## Next enhancement
+
+The [button-based workflow configuration and document intelligence enhancement prompt](docs/NEXT_ENHANCEMENT_PROMPT.md) records the next requested development task. It describes planned functionality, not features already implemented.

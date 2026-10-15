@@ -173,6 +173,7 @@ The proposal integration-patch API returns semantic values, form aliases, exact 
 
 ## Files created and modified
 
+- `admin-ui/nginx.conf`
 - `README.md`
 - `admin-ui/e2e/workbench.spec.ts`
 - `admin-ui/src/main.tsx`
@@ -221,3 +222,5 @@ The proposal integration-patch API returns semantic values, form aliases, exact 
 - Migration 004 applied and Alembic model comparison reported no pending schema operations. Both final images were rebuilt; unused project build images/cache were cleared after a workspace disk-limit failure, without removing database or artifact volumes.
 
 Live AI/S3 and live FlipType saves were not tested or claimed.
+
+The UI proxy resolves the API through Docker DNS with a short refresh interval, so recreating the API container does not leave a stale upstream IP and persistent 502 responses.

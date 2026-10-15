@@ -62,3 +62,5 @@ If the status stays queued/submitted, check `docker compose logs --tail 100 api 
 - Unit execution uses Temporal's ActivityEnvironment; the browser scenario uses the actual running Temporal service. No browser-timer processing simulation is used.
 
 Verification for this change: **91 backend tests passed, 1 live-AI test skipped; 9 frontend tests passed; 3 real browser scenarios passed**, including the dedicated one-button/review/prefill/save/reload scenario. Production frontend and both Docker builds passed. The supplied previous Phase I report is reference material kept outside the repository; the connectivity fixture is synthetic.
+
+If the execution stays Running with only two Temporal history events, follow [worker recovery](WORKER_TROUBLESHOOTING.md). An empty `docker compose ps -a worker` means the worker container needs to be created with `docker compose up -d --build worker`. Existing queued executions resume when their matching worker starts.

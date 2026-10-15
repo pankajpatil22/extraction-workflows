@@ -170,3 +170,22 @@ async def test_review_outbox_survives_worker_restart_and_duplicate_delivery(clie
         assert s.scalar(select(func.count()).select_from(OutboxEvent))==1
         assert s.scalar(select(OutboxEvent)).status=='delivered'
         assert s.scalar(select(func.count()).select_from(Record).where(Record.kind=='review'))==1
+
+@pytest.mark.asyncio
+async def test_queued_execution_is_picked_up_when_worker_recovers(monkeypatch):
+    from app.runtime import worker_status
+    from app.config import settings
+    queue='recovery-'+str(uuid4());monkeypatch.setattr(settings,'task_queue',queue)
+    client=await connect();id=execution()
+    @activity.defn(name='document.load@1.0.0')
+    async def load(payload):return {'document_id':payload['args']['document_id']}
+    plan=compile_definition({'workflow_key':'recovery','name':'Recovery check','version':1,'activities':[{'id':'load','type':'document.load','inputs':{'document_id':'input.document_id'}}],'connections':[],'outputs':{'document_id':'steps.load.document_id'}})
+    handle=await client.start_workflow(DynamicWorkflow.run,{'execution_id':id,'plan':plan,'inputs':{'document_id':'synthetic-reference'}},id=id,task_queue=queue)
+    assert not (await worker_status(client))['ready']
+    async with Worker(client,task_queue=queue,workflows=[DynamicWorkflow],activities=[load,execution_status]):
+        assert await asyncio.wait_for(handle.result(),20)=={'document_id':'synthetic-reference'}
+        for _ in range(30):
+            if (await worker_status(client))['ready']:break
+            await asyncio.sleep(.1)
+        else:raise AssertionError('Connected worker pollers not visible')
+    with Session() as s:assert s.get(Record,id).status=='completed'

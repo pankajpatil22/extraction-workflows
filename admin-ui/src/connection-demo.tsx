@@ -10,6 +10,28 @@ export function ConnectionDemo({ admin }: { admin: boolean }) {
     [edited, setEdited] = useState<any>(),
     [reason, setReason] = useState("Verified the synthetic source counts"),
     [notice, setNotice] = useState("");
+  const [worker, setWorker] = useState<any>(null);
+  useEffect(() => {
+    let stopped = false;
+    const check = () =>
+      request("/runtime/worker")
+        .then((x) => {
+          if (!stopped) setWorker(x);
+        })
+        .catch(() => {
+          if (!stopped)
+            setWorker({
+              ready: false,
+              message: "Cannot check worker connectivity",
+            });
+        });
+    check();
+    const timer = setInterval(check, 5000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, []);
   const load = async () => {
     const x = await request("/connection-demo");
     if (x.execution && ["failed", "cancelled"].includes(x.execution.status)) {
@@ -77,6 +99,24 @@ export function ConnectionDemo({ admin }: { admin: boolean }) {
             {error}
           </div>
         )}
+        {worker && !worker.ready && (
+          <div role="alert" className="notice error">
+            <strong>Worker unavailable: </strong>
+            {worker.message}
+            <p>
+              Queue: {worker.task_queue || "fliptype-v1"}. Existing executions
+              are queued, not failed. Run{" "}
+              <code>docker compose logs --tail 120 worker</code> and start the
+              worker service.
+            </p>
+          </div>
+        )}
+        {worker?.ready && (
+          <p>
+            Temporal connection: workflow and activity pollers detected on{" "}
+            <code>{worker.task_queue}</code>.
+          </p>
+        )}
         {notice && (
           <div role="status" className="notice">
             {notice}
@@ -138,7 +178,7 @@ export function ConnectionDemo({ admin }: { admin: boolean }) {
             </button>
             <button
               className="primary"
-              disabled={busy || active}
+              disabled={busy || active || !worker?.ready}
               onClick={() =>
                 run(async () => {
                   const fresh = await load();

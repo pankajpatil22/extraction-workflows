@@ -109,7 +109,8 @@ def test_local_startup_without_jwt_and_readiness(client, monkeypatch):
     async def idle():
         await asyncio.Event().wait()
     monkeypatch.setattr(main, 'loop', idle)
-    monkeypatch.setattr(Client, 'connect', AsyncMock())
+    import app.runtime as runtime
+    monkeypatch.setattr(runtime, 'worker_status', AsyncMock(return_value={'ready':True,'namespace':'default','task_queue':'fliptype-v1'}))
     with TestClient(app) as running:
         assert running.get('/api/v1/activities').status_code == 200
         assert running.get('/health/ready').status_code == 200

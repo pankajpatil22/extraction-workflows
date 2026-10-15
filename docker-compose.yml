@@ -6,7 +6,7 @@ services:
       POSTGRES_DB: engine
       POSTGRES_USER: engine
       POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:${APP_DB_PORT:-5432}:5432"]
     volumes: ["app-db:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U engine -d engine"]
@@ -21,6 +21,12 @@ services:
     command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db", "--ui-ip", "0.0.0.0"]
     ports: ["127.0.0.1:7233:7233", "127.0.0.1:8233:8233"]
     volumes: ["temporal-home:/home/temporal"]
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
   migrate:
     image: fliptype-workflow-engine:local
     build: .
@@ -28,6 +34,11 @@ services:
     environment: &app-env
       DATABASE_URL: postgresql+psycopg://engine:${APP_DB_PASSWORD}@app-db:5432/engine
       TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: ${TEMPORAL_NAMESPACE:-default}
+      TASK_QUEUE: ${TASK_QUEUE:-fliptype-v1}
+      NO_PROXY: localhost,127.0.0.1,temporal,app-db
+      no_proxy: localhost,127.0.0.1,temporal,app-db
+      PYTHONUNBUFFERED: "1"
       APP_ENV: ${APP_ENV:-production}
       AUTH_ENABLED: ${AUTH_ENABLED:-true}
       JWT_SECRET: ${JWT_SECRET:-}
@@ -50,17 +61,25 @@ services:
     volumes: ["artifacts:/data/artifacts"]
     depends_on:
       migrate: {condition: service_completed_successfully}
-      temporal: {condition: service_started}
+      temporal: {condition: service_healthy}
+      worker: {condition: service_healthy}
   worker:
     image: fliptype-workflow-engine:local
     build: .
     command: ["/app/.venv/bin/python", "-m", "app.worker"]
     environment: *app-env
     volumes: ["artifacts:/data/artifacts"]
-    restart: on-failure
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-m", "app.worker_health"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
     depends_on:
       migrate: {condition: service_completed_successfully}
-      temporal: {condition: service_started}
+      temporal: {condition: service_healthy}
   admin-ui:
     image: fliptype-workflow-admin:local
     build: ./admin-ui

@@ -162,7 +162,12 @@ async def ready():
         with Session() as s:
             s.execute(text("SELECT 1"))
             s.execute(select(Record.id).limit(1))
-        await Client.connect(settings.temporal_address, namespace=settings.temporal_namespace)
+        from .runtime import worker_status
+        status = await worker_status()
+        if not status["ready"]:
+            raise HTTPException(503, {"message":status["message"],"namespace":status["namespace"],"task_queue":status["task_queue"]})
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(503, "Database/migrations or Temporal unavailable")
     return {"status": "ready", "provider": settings.ai_provider}
@@ -606,3 +611,8 @@ app.include_router(report_template_router)
 
 from .connection_demo import router as connection_demo_router
 app.include_router(connection_demo_router)
+
+@app.get("/api/v1/runtime/worker")
+async def runtime_worker(u: Identity=Depends(identity)):
+    from .runtime import worker_status
+    return await worker_status()

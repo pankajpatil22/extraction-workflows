@@ -603,3 +603,6 @@ def update_prompt(id:str,body:Asset,u:Identity=Depends(identity)):
 
 from .report_templates.api import router as report_template_router
 app.include_router(report_template_router)
+
+from .connection_demo import router as connection_demo_router
+app.include_router(connection_demo_router)

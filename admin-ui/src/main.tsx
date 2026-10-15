@@ -39,7 +39,11 @@ import "./styles.css";
 const ReportTemplates = React.lazy(() =>
   import("./report-templates").then((m) => ({ default: m.ReportTemplates })),
 );
+const ConnectionDemo = React.lazy(() =>
+  import("./connection-demo").then((m) => ({ default: m.ConnectionDemo })),
+);
 const nav = [
+  ["connection-demo", "Connection Demo", FlaskConical],
   ["configure", "Configure Button Workflow", MousePointerClick],
   ["report-templates", "Report Templates", FileText],
   ["workflows", "Workflows", Workflow],
@@ -260,8 +264,9 @@ function App() {
           </div>
           <div className="button-row">
             <span className="badge provider">
-              AI: {session.ai_provider}
-              {session.ai_provider === "mock" ? " · synthetic output" : ""}
+              {tab === "connection-demo"
+                ? "Native extraction · no AI calls"
+                : `AI: ${session.ai_provider}${session.ai_provider === "mock" ? " · synthetic output" : ""}`}
             </span>
             <button onClick={() => refresh().catch(() => {})}>
               <RefreshCw size={15} />
@@ -372,6 +377,11 @@ function App() {
           ) : (
             <Empty text="Select a saved workflow to open its designer." />
           ))}
+        {tab === "connection-demo" && (
+          <React.Suspense fallback={<div>Loading connection demo…</div>}>
+            <ConnectionDemo admin={canEdit(session.role)} />
+          </React.Suspense>
+        )}
         {tab === "report-templates" && (
           <React.Suspense
             fallback={<div className="panel">Loading report templates…</div>}

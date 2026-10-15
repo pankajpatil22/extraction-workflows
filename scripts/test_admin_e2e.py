@@ -35,7 +35,7 @@ if __name__ == "__main__":
                 "org": org,
                 "role": role,
                 "projects": ["project-demo"],
-                "reports": ["report-demo"],
+                "reports": ["report-demo", "connection-demo"],
                 "iss": settings.jwt_issuer,
                 "aud": settings.jwt_audience,
                 "exp": datetime.now(timezone.utc) + timedelta(hours=1),
